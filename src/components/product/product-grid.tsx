@@ -83,7 +83,8 @@ export function ProductGridItem({
       <View style={{ aspectRatio: 1, backgroundColor: "#ffffff" }}>
         <Pressable onPress={open} style={{ flex: 1 }} accessibilityRole="link" accessibilityLabel={product.name}>
           {src && !isVideoUrl(src) ? (
-            <Image source={{ uri: src }} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={150} />
+            // Site grid <img> has no object-fit, so the photo is stretched to the square ("fill").
+            <Image source={{ uri: src }} style={{ width: "100%", height: "100%" }} contentFit="fill" transition={150} />
           ) : (
             <View style={{ flex: 1, backgroundColor: "#f4f4f5" }} />
           )}

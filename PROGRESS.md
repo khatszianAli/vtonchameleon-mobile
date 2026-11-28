@@ -73,7 +73,10 @@
      «Про»), а в коде уже `start`/`pro`/`Growth` после «subscription system v2». Тесты устарели.
 2. Фронтенд lint: осталось 165 предупреждений (в основном `react-hooks/set-state-in-effect`
    из нового React Compiler). Это стиль, не баги; массовая переделка рискованна — оставил.
-3. Сид-скрипт `seed.py` сломан (`SessionLocal` больше нет в `app/db/session.py`). Для тестовых
+3. **Сайт: фото товара в сетке каталога искажается.** В `ProductMediaDisplay` (режим grid) у `<img>`
+   нет `object-cover`, поэтому вертикальные фото сплющиваются в квадрат. В приложении повторено 1:1
+   (`contentFit="fill"`). Если хотите исправить — поменяем на `cover` и там, и там.
+4. Сид-скрипт `seed.py` сломан (`SessionLocal` больше нет в `app/db/session.py`). Для тестовых
    данных использую `python -m scripts.seed_demo_catalog`.
 
 ## Журнал
