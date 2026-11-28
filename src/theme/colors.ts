@@ -1,0 +1,118 @@
+/**
+ * Design tokens copied from the website (`app/globals.css`).
+ * oklch values are converted to sRGB hex so they render identically on native.
+ */
+export const lightColors = {
+  background: "#f6f5f1",
+  foreground: "#0b0b0b",
+  card: "#ffffff",
+  cardForeground: "#0b0b0b",
+  primary: "#0891b2",
+  primaryForeground: "#ffffff",
+  secondary: "#e9e8e4",
+  secondaryForeground: "#0b0b0b",
+  muted: "#f0eeeb",
+  mutedForeground: "#555555",
+  accent: "#f07900",
+  accentForeground: "#ffffff",
+  destructive: "#df202e",
+  destructiveForeground: "#ffffff",
+  border: "#d9d7d4",
+  input: "#f6f5f1",
+  ring: "#0891b2",
+  /** Tailwind palette values used directly by the site. */
+  cyan700: "#0e7490",
+  cyan800: "#155e75",
+  cyan50: "#ecfeff",
+  red500: "#ef4444",
+  red600: "#dc2626",
+  neutral50: "#fafafa",
+  neutral200: "#e5e5e5",
+  neutral300: "#d4d4d4",
+  neutral500: "#737373",
+  neutral600: "#525252",
+  neutral700: "#404040",
+  neutral900: "#171717",
+  zinc100: "#f4f4f5",
+  white: "#ffffff",
+  authButton: "#1d4ed8",
+  authButtonText: "#ffffff",
+  authLink: "#0e7490",
+  authCard: "#ffffff",
+  authCardBorder: "#e5e5e5",
+  authPageBg: "#fafafa",
+  inputBorder: "#d4d4d4",
+  overlay: "rgba(0,0,0,0.5)",
+  forYou: "#dc2626",
+  forYouInactive: "rgba(239,68,68,0.8)",
+}
+
+export type ThemeColors = typeof lightColors
+
+/** `.dark` (soft dark) palette from the site. */
+export const darkColors: ThemeColors = {
+  background: "#18181b",
+  foreground: "#f4f4f5",
+  card: "#27272a",
+  cardForeground: "#f4f4f5",
+  primary: "#06b6d4",
+  primaryForeground: "#fafafa",
+  secondary: "#3f3f46",
+  secondaryForeground: "#f4f4f5",
+  muted: "#27272a",
+  mutedForeground: "#a1a1aa",
+  accent: "#164e63",
+  accentForeground: "#a5f3fc",
+  destructive: "#fb2c36",
+  destructiveForeground: "#ffffff",
+  border: "rgba(63,63,70,0.75)",
+  input: "#3f3f46",
+  ring: "rgba(6,182,212,0.4)",
+  cyan700: "#0e7490",
+  cyan800: "#22d3ee",
+  cyan50: "rgba(22,78,99,0.4)",
+  red500: "#ef4444",
+  red600: "#ef4444",
+  neutral50: "#262626",
+  neutral200: "#404040",
+  neutral300: "#525252",
+  neutral500: "#a3a3a3",
+  neutral600: "#a3a3a3",
+  neutral700: "#d4d4d4",
+  neutral900: "#f5f5f5",
+  zinc100: "#27272a",
+  white: "#ffffff",
+  authButton: "#0891b2",
+  authButtonText: "#09090b",
+  authLink: "#22d3ee",
+  authCard: "#171717",
+  authCardBorder: "#262626",
+  authPageBg: "#18181b",
+  inputBorder: "#404040",
+  overlay: "rgba(0,0,0,0.6)",
+  forYou: "#ef4444",
+  forYouInactive: "rgba(248,113,113,0.8)",
+}
+
+export const radius = { sm: 4, md: 6, lg: 8, xl: 12, "2xl": 16, full: 999 }
+
+/** Tailwind spacing scale (1 = 4px). */
+export const sp = (n: number) => n * 4
+
+/** `.dark[data-theme="classic"]` (obsidian neon) — used by the "system" preference. */
+export const classicDarkColors: ThemeColors = {
+  ...darkColors,
+  background: "#0e0e11",
+  foreground: "#e4e4e7",
+  card: "#16161a",
+  cardForeground: "#e4e4e7",
+  primary: "#22d3ee",
+  primaryForeground: "#09090b",
+  secondary: "#1a1a1e",
+  secondaryForeground: "#e4e4e7",
+  muted: "#1a1a1e",
+  border: "rgba(39,39,42,0.6)",
+  input: "#1a1a1e",
+  ring: "rgba(34,211,238,0.45)",
+  authPageBg: "#0e0e11",
+}

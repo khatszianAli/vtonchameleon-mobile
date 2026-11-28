@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "VTON Chameleon",
+    "slug": "vtonchameleon",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "vtonchameleon",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.vtonchameleon.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Камера нужна, чтобы сделать фото для виртуальной примерки и отправлять фото в чат.",
+        "NSPhotoLibraryUsageDescription": "Доступ к фото нужен, чтобы выбрать фото для примерки, аватар или фото товара.",
+        "NSMicrophoneUsageDescription": "Микрофон нужен для голосовых сообщений в чате."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0891b2",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.vtonchameleon.app"
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0891b2",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "apiUrl": "https://vtonchameleon.com"
+    }
+  }
+}

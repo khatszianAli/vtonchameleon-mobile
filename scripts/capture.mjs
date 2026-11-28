@@ -1,0 +1,56 @@
+// Capture phone-width screenshots of a list of routes.
+// Usage: node scripts/capture.mjs <baseUrl> <outDir> <suffix> [route ...]
+// Remote stock images (blocked in the sandbox) are replaced by local VITON-HD cloth images.
+import { createRequire } from "node:module"
+const { chromium } = createRequire(import.meta.url)("playwright")
+import fs from "node:fs"
+import path from "node:path"
+
+const [baseUrl, outDir, suffix, ...routes] = process.argv.slice(2)
+const clothDir = process.env.CLOTH_DIR || "/home/user/vtonchameleon-backend/seed_data/viton_hd_cloth/images"
+const clothFiles = fs.existsSync(clothDir) ? fs.readdirSync(clothDir).sort() : []
+const theme = process.env.THEME || "light"
+const cookies = process.env.COOKIES ? JSON.parse(process.env.COOKIES) : []
+
+function hash(s) {
+  let h = 0
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return h
+}
+
+fs.mkdirSync(outDir, { recursive: true })
+const browser = await chromium.launch()
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 1,
+  colorScheme: theme,
+  isMobile: true,
+  hasTouch: true,
+  locale: "ru-RU",
+})
+if (cookies.length) await context.addCookies(cookies)
+// Pre-select a city (Bishkek) so the first-visit city picker does not cover the screen.
+const city = process.env.CITY || JSON.stringify({ id: 1, name: "Бишкек", slug: "bishkek" })
+await context.addInitScript((value) => {
+  try {
+    localStorage.setItem("vton_selected_city", value)
+    document.cookie = `vton_selected_city=${encodeURIComponent(value)}; path=/`
+  } catch {}
+}, city)
+await context.route(/images\.unsplash\.com|images\.pexels\.com/, async (route) => {
+  if (!clothFiles.length) return route.abort()
+  const file = clothFiles[hash(route.request().url()) % clothFiles.length]
+  await route.fulfill({ path: path.join(clothDir, file), contentType: "image/jpeg" })
+})
+const page = await context.newPage()
+for (const route of routes) {
+  const name = route === "/" ? "home" : route.replace(/^\//, "").replace(/[/?=&]/g, "_")
+  try {
+    await page.goto(baseUrl + route, { waitUntil: "networkidle", timeout: 45000 })
+  } catch {}
+  await page.waitForTimeout(Number(process.env.WAIT_MS || 1500))
+  const file = path.join(outDir, `${name}.${suffix}.png`)
+  await page.screenshot({ path: file, fullPage: process.env.FULL === "1" })
+  console.log("saved", file)
+}
+await browser.close()
