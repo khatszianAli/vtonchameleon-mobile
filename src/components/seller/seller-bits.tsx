@@ -25,7 +25,7 @@ export function SellerAvatar({ avatarUrl, size = 40 }: { avatarUrl?: string | nu
   const src = avatarUrl ? resolveAssetUrl(avatarUrl) : null
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}>
-      {src ? <Image source={{ uri: src }} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : <Store size={size * 0.45} color={colors.mutedForeground} />}
+      {src ? <Image source={{ uri: src }} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : <Store size={size * 0.3} color={colors.mutedForeground} strokeWidth={1.5} />}
     </View>
   )
 }
