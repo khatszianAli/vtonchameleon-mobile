@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { router, type Href } from "expo-router"
-import { AlertTriangle, Bug, ExternalLink, Flag, LayoutDashboard, LayoutGrid, Package, ScrollText, Shield, Users } from "lucide-react-native"
-import type { ReactNode } from "react"
-import { Linking, Pressable, View } from "react-native"
+import { AlertTriangle, Bug, ChevronDown, ChevronUp, Flag, LayoutDashboard, LayoutGrid, Package, ScrollText, Shield, ShieldAlert, Store, Users, type LucideIcon } from "lucide-react-native"
+import { useState, type ReactNode } from "react"
+import { Pressable, View } from "react-native"
 
-import { PageTitle } from "@/components/layout/dashboard-screen"
 import type { DashboardNavItem } from "@/components/layout/dashboard-screen"
 import { StaffShell } from "@/components/staff/staff-panels"
 import { useAuth } from "@/context/auth-provider"
@@ -13,9 +12,7 @@ import { AppText } from "@/components/ui/text"
 import { fetchAdminOverview } from "@/lib/api/admin"
 import { isPlatformAdminRole, isSuperAdminRole } from "@/lib/auth/roles"
 import { t } from "@/lib/i18n/strings"
-import { useColors } from "@/theme/theme-provider"
-
-const WEBSITE = (process.env.EXPO_PUBLIC_WEBSITE_URL || "https://vtonchameleon.com").replace(/\/$/, "")
+import { useAppTheme } from "@/theme/theme-provider"
 
 /** Same items and order as the website's PlatformStaffAdminLayout. */
 export const ADMIN_NAV = (superAdmin = false): DashboardNavItem[] => [
@@ -62,48 +59,144 @@ export function AdminShell({
   )
 }
 
-/**
- * Platform admin home. Subscriptions/tariff tools stay on the website
- * (the app has no billing UI).
- */
-export function AdminOverview() {
-  const colors = useColors()
-  const { user } = useAuth()
-  const overview = useQuery({ queryKey: ["admin-overview"], queryFn: fetchAdminOverview })
-  const d = overview.data
-  const stat = (label: string, value: number | undefined) => (
-    <View key={label} style={{ flexBasis: "47%", flexGrow: 1, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: 12 }}>
-      <AppText size={12} muted>
-        {label}
+function KpiCard({ label, value, icon: Icon, href, highlight }: { label: string; value: number; icon: LucideIcon; href?: string; highlight?: boolean }) {
+  const { colors, isDark } = useAppTheme()
+  return (
+    <Pressable
+      disabled={!href}
+      onPress={() => href && router.push(href as Href)}
+      style={{
+        flexBasis: "47%",
+        flexGrow: 1,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: highlight ? "rgba(245,158,11,0.4)" : colors.border,
+        backgroundColor: highlight ? (isDark ? "rgba(69,26,3,0.2)" : "rgba(255,251,235,0.5)") : colors.card,
+        padding: 12,
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+        <AppText size={12} weight="medium" muted style={{ flex: 1 }}>
+          {label}
+        </AppText>
+        <Icon size={16} color={highlight ? "#d97706" : colors.primary} />
+      </View>
+      <AppText size={20} weight="bold" style={{ marginTop: 6 }}>
+        {value.toLocaleString()}
       </AppText>
-      <AppText size={20} weight="bold">
-        {value ?? "—"}
-      </AppText>
+    </Pressable>
+  )
+}
+
+/** Site OverviewMobileSection: collapsible card with stat chips while collapsed. */
+function OverviewSection({ title, preview, children }: { title: string; preview?: ReactNode; children: ReactNode }) {
+  const { colors } = useAppTheme()
+  const [open, setOpen] = useState(false)
+  return (
+    <View style={{ borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card }}>
+      <Pressable onPress={() => setOpen((v) => !v)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 12 }}>
+        <AppText size={16} weight="semibold" style={{ flex: 1 }}>
+          {title}
+        </AppText>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+          <AppText size={14} weight="medium" color={colors.primary}>
+            {open ? t.overviewSectionCollapse : t.overviewSectionExpand}
+          </AppText>
+          {open ? <ChevronUp size={16} color={colors.primary} /> : <ChevronDown size={16} color={colors.primary} />}
+        </View>
+      </Pressable>
+      {open ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: colors.border, padding: 12 }}>{children}</View>
+      ) : preview ? (
+        <View style={{ paddingHorizontal: 12, paddingBottom: 12, marginTop: -2 }}>{preview}</View>
+      ) : null}
     </View>
   )
+}
+
+function StatPreview({ items }: { items: { label: string; value: number }[] }) {
+  const { colors } = useAppTheme()
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+      {items.map((item) => (
+        <View key={item.label} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 8, backgroundColor: colors.muted, paddingHorizontal: 8, paddingVertical: 2 }}>
+          <AppText size={12} muted>
+            {item.label}
+          </AppText>
+          <AppText size={12} weight="semibold">
+            {item.value}
+          </AppText>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+/**
+ * Platform admin home — website PlatformAdminOverviewPanel. The subscription KPIs and
+ * subscription requests blocks are left out (the app has no tariff/billing UI).
+ */
+export function AdminOverview() {
+  const { colors } = useAppTheme()
+  const overview = useQuery({ queryKey: ["admin-overview"], queryFn: fetchAdminOverview })
+  const d = overview.data
+  const grid = (children: ReactNode) => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{children}</View>
   return (
     <AdminShell refreshing={overview.isRefetching} onRefresh={() => void overview.refetch()}>
-      <PageTitle title={t.adminPanel} />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 24 }}>
-        {stat(t.navReports, d?.pending_reports_count)}
-        {stat(t.navUsers, d?.users_total)}
-        {stat(t.roleSeller, d?.sellers_total)}
-        {stat(t.roleBuyer, d?.buyers_total)}
-        {stat(t.muteChatLabel, d?.chat_blocked_users)}
-        {stat(t.blockListingsLabel, d?.posting_blocked_users)}
-      </View>
-      <View style={{ gap: 10 }}>
-        {ADMIN_NAV(isSuperAdminRole(user?.role))
-          .slice(1)
-          .map((item) => (
-            <Pressable key={item.href} onPress={() => router.push(item.href as Href)} style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: 16 }}>
-              <item.icon size={20} color={colors.foreground} />
-              <AppText size={14} weight="medium">
-                {item.label}
-              </AppText>
-            </Pressable>
-          ))}
-        <Button variant="outline" label={`${t.adminPanel} · web`} rightIcon={<ExternalLink size={14} color={colors.foreground} />} onPress={() => void Linking.openURL(`${WEBSITE}/admin`)} />
+      <View style={{ gap: 16 }}>
+        <AppText size={14} muted>
+          {t.adminPlatformOverviewDesc}
+        </AppText>
+        {overview.isLoading ? (
+          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: 24 }}>
+            <AppText size={14} muted>
+              {t.loading}
+            </AppText>
+          </View>
+        ) : !d ? (
+          <View style={{ borderRadius: 12, borderWidth: 1, borderStyle: "dashed", borderColor: colors.border, padding: 24 }}>
+            <AppText size={14} muted>
+              {overview.error instanceof Error ? overview.error.message : t.adminOverviewLoadFailed}
+            </AppText>
+          </View>
+        ) : (
+          <>
+            {grid(
+              <>
+                <KpiCard label={t.adminKpiPendingReports} value={d.pending_reports_count} icon={Flag} href="/admin/reports" highlight={d.pending_reports_count > 0} />
+                <KpiCard label={t.adminKpiUsersTotal} value={d.users_total} icon={Users} href="/admin/users" />
+                <KpiCard label={t.adminKpiSellersTotal} value={d.sellers_total} icon={Store} href="/admin/users" />
+                <KpiCard label={t.adminKpiSuspendedSellers} value={d.suspended_sellers} icon={ShieldAlert} href="/admin/users" highlight={d.suspended_sellers > 0} />
+              </>,
+            )}
+            <OverviewSection
+              title={t.adminKpiModerationSection}
+              preview={
+                <StatPreview
+                  items={[
+                    { label: t.adminKpiChatBlocked, value: d.chat_blocked_users },
+                    { label: t.adminKpiPostingBlocked, value: d.posting_blocked_users },
+                    { label: t.adminKpiPermBanned, value: d.permanently_banned_users },
+                  ]}
+                />
+              }
+            >
+              {grid(
+                <>
+                  <KpiCard label={t.adminKpiChatBlocked} value={d.chat_blocked_users} icon={ShieldAlert} />
+                  <KpiCard label={t.adminKpiPostingBlocked} value={d.posting_blocked_users} icon={ShieldAlert} />
+                  <KpiCard label={t.adminKpiPermBanned} value={d.permanently_banned_users} icon={ShieldAlert} />
+                  <KpiCard label={t.adminKpiRecentModeration} value={d.recent_moderation_actions} icon={Flag} href="/admin/audit" />
+                </>,
+              )}
+            </OverviewSection>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <Button label={t.navReports} onPress={() => router.push("/admin/reports")} />
+              <Button variant="outline" label={t.navUsers} onPress={() => router.push("/admin/users")} />
+              <Button variant="outline" label={t.navAuditLog} onPress={() => router.push("/admin/audit")} />
+            </View>
+          </>
+        )}
       </View>
     </AdminShell>
   )
