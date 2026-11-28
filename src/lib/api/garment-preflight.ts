@@ -1,3 +1,4 @@
+import { appendUpload, type UploadFile } from "@/lib/upload-file"
 import { apiHeaders, getApiBase, parseApiError } from "@/lib/api/http"
 import { ApiRequestError } from "@/lib/api/api-error"
 import type {
@@ -16,11 +17,11 @@ export class GarmentPreflightRejectError extends Error {
 }
 
 export async function preflightGarmentImage(
-  file: File,
+  file: UploadFile,
   options?: { returnPreview?: boolean },
 ): Promise<GarmentPreflightSuccess> {
   const form = new FormData()
-  form.append("image", file, file.name)
+  await appendUpload(form, "image", file)
 
   const params = new URLSearchParams()
   if (options?.returnPreview) {

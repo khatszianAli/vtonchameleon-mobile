@@ -1,3 +1,4 @@
+import { appendUpload, type UploadFile } from "@/lib/upload-file"
 import type { AuthUser } from "@/lib/api/auth"
 import { apiHeaders, getApiBase, ensureOk } from "@/lib/api/http"
 
@@ -38,9 +39,9 @@ export interface UserAvatarUploadResult {
   avatar_url: string
 }
 
-export async function uploadUserAvatar(file: File): Promise<UserAvatarUploadResult> {
+export async function uploadUserAvatar(file: UploadFile): Promise<UserAvatarUploadResult> {
   const form = new FormData()
-  form.append("file", file)
+  await appendUpload(form, "file", file)
 
   const res = await fetch(`${getApiBase()}/api/users/me/avatar`, {
     method: "POST",

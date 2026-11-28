@@ -1,3 +1,4 @@
+import { appendUpload, type UploadFile } from "@/lib/upload-file"
 import type {
   ChatInitiatePayload,
   ChatInitiateResponse,
@@ -96,7 +97,7 @@ export async function sendChatMessage(
     form.append("message_type", "sticker")
     form.append("sticker_url", payload.stickerUrl)
   } else if (payload.file) {
-    form.append("file", payload.file)
+    await appendUpload(form, "file", payload.file)
     form.append("message_type", payload.messageType ?? inferTypeFromFile(payload.file))
   } else {
     form.append("message_type", payload.messageType ?? "text")
@@ -176,7 +177,7 @@ export async function deleteChatMessage(
   return res.json()
 }
 
-function inferTypeFromFile(file: File): MessageType {
+function inferTypeFromFile(file: UploadFile): MessageType {
   if (file.type.startsWith("image/")) return "image"
   if (file.type.startsWith("video/")) return "video"
   if (file.type.startsWith("audio/")) return "audio"

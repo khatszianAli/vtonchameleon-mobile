@@ -1,3 +1,4 @@
+import type { UploadFile } from "@/lib/upload-file"
 import { t } from "@/lib/i18n/strings"
 
 export type MessageType = "text" | "sticker" | "image" | "video" | "audio" | "product" | "system"
@@ -93,7 +94,7 @@ export interface SendChatMessagePayload {
   text?: string
   productId?: number
   stickerUrl?: string
-  file?: File
+  file?: UploadFile
   messageType?: MessageType
   replyToId?: number
 }

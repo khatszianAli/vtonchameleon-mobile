@@ -1,3 +1,4 @@
+import { appendUpload, type UploadFile } from "@/lib/upload-file"
 import type { StickerPack } from "@/lib/types/chat"
 import { throwIfNotOk } from "@/lib/api/api-error"
 import { apiHeaders, getApiBase } from "@/lib/api/http"
@@ -10,9 +11,9 @@ export async function fetchAllStickerPacks(): Promise<StickerPack[]> {
   return res.json()
 }
 
-export async function uploadCustomSticker(file: File): Promise<StickerPack[]> {
+export async function uploadCustomSticker(file: UploadFile): Promise<StickerPack[]> {
   const form = new FormData()
-  form.append("file", file)
+  await appendUpload(form, "file", file)
   const res = await fetch(`${getApiBase()}/api/stickers/upload`, {
     method: "POST",
     headers: apiHeaders(),

@@ -1,3 +1,4 @@
+import { appendUpload, type UploadFile } from "@/lib/upload-file"
 import type { ProductRecord } from "@/lib/api/products"
 import { apiHeaders, getApiBase, ensureOk } from "@/lib/api/http"
 import { normalizeSearchQueryText } from "@/lib/search-query"
@@ -39,9 +40,9 @@ export async function fetchSearchSuggestions(
   return res.json()
 }
 
-export async function visualSearchByImage(file: File): Promise<ProductRecord[]> {
+export async function visualSearchByImage(file: UploadFile): Promise<ProductRecord[]> {
   const form = new FormData()
-  form.append("file", file)
+  await appendUpload(form, "file", file)
   const res = await fetch(`${getApiBase()}/api/search/visual`, {
     method: "POST",
     headers: apiHeaders(),

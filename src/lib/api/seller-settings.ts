@@ -1,3 +1,4 @@
+import { appendUpload, type UploadFile } from "@/lib/upload-file"
 import type { City } from "@/lib/types/city"
 import type { SellerContactLink } from "@/lib/seller-contact-platforms"
 import type {
@@ -68,9 +69,9 @@ export async function patchSellerSettings(
   return res.json()
 }
 
-export async function uploadSellerAvatar(file: File): Promise<SellerAvatarUploadResult> {
+export async function uploadSellerAvatar(file: UploadFile): Promise<SellerAvatarUploadResult> {
   const form = new FormData()
-  form.append("file", file)
+  await appendUpload(form, "file", file)
 
   const res = await fetch(`${getApiBase()}/api/seller/avatar`, {
     method: "POST",
