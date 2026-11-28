@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
-import { ExternalLink, LayoutDashboard, LayoutGrid, MessageCircle, Package, Settings } from "lucide-react-native"
+import { LayoutDashboard, LayoutGrid, MessageCircle, Package, Settings } from "lucide-react-native"
 import type { ReactNode } from "react"
-import { ActivityIndicator, Linking, View } from "react-native"
+import { ActivityIndicator, View } from "react-native"
 
 import { DashboardScreen } from "@/components/layout/dashboard-screen"
-import { Button } from "@/components/ui/button"
 import { AppText } from "@/components/ui/text"
 import { useAuth } from "@/context/auth-provider"
 import { useRequireAuth } from "@/hooks/use-require-auth"
@@ -13,8 +12,6 @@ import { billingStatusMessage } from "@/lib/billing/status-message"
 import { isPlatformAdminRole, isVendorRole } from "@/lib/auth/roles"
 import { t } from "@/lib/i18n/strings"
 import { useColors } from "@/theme/theme-provider"
-
-const WEBSITE = (process.env.EXPO_PUBLIC_WEBSITE_URL || "https://vtonchameleon.com").replace(/\/$/, "")
 
 export const SELLER_NAV = () => [
   { href: "/admin", label: t.navOverview, icon: LayoutDashboard },
@@ -57,9 +54,8 @@ export function SellerShell({ children, refreshing, onRefresh, scroll }: { child
     body = (
       <View style={{ borderRadius: 12, borderWidth: 1, borderColor: "rgba(245,158,11,0.4)", backgroundColor: "#fffbeb", padding: 20, gap: 12 }}>
         <AppText size={16} weight="semibold" color="#78350f">
-          {billing.data ? billingStatusMessage(billing.data) : t.checkingSubscription}
+          {t.appSellerInactive}
         </AppText>
-        <Button label={t.viewTariffs} rightIcon={<ExternalLink size={14} color={colors.primaryForeground} />} onPress={() => void Linking.openURL(`${WEBSITE}/admin`)} />
       </View>
     )
   }

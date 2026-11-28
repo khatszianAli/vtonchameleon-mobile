@@ -2079,5 +2079,8 @@ export const en = {
   appTakePhoto: "Take a photo",
   appChooseFromGallery: "Choose from gallery",
   appShare: "Share",
+  appSlotUnavailable: "This slot is not available for your store",
+  appSellerInactive: "The seller dashboard is unavailable right now. Details are on the VTON website.",
+  appBecomeSellerOnWebsite: "Become a seller on the website",
   appOpenInBrowser: "Open in browser",
 } satisfies Strings

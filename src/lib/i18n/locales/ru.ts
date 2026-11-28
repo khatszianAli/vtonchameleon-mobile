@@ -2096,6 +2096,9 @@ export const ru = {
   appTakePhoto: "Сделать фото",
   appChooseFromGallery: "Выбрать из галереи",
   appShare: "Поделиться",
+  appSlotUnavailable: "Слот недоступен для вашего магазина",
+  appSellerInactive: "Кабинет продавца сейчас недоступен. Подробности — на сайте VTON.",
+  appBecomeSellerOnWebsite: "Стать продавцом на сайте",
   appOpenInBrowser: "Открыть в браузере",
 } as const
 

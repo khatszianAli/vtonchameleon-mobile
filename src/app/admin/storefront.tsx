@@ -157,7 +157,7 @@ export default function SellerStorefrontScreen() {
                 </AppText>
                 {!slot.available ? (
                   <AppText size={13} muted>
-                    {t.improvePlanCta}
+                    {t.appSlotUnavailable}
                   </AppText>
                 ) : !slot.can_request_more ? (
                   <AppText size={13} muted>

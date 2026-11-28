@@ -15,8 +15,8 @@ import { useAppTheme } from "@/theme/theme-provider"
 const WEBSITE = (process.env.EXPO_PUBLIC_WEBSITE_URL || "https://vtonchameleon.com").replace(/\/$/, "")
 
 /**
- * /become-seller. Plans and payments are not offered inside the app (store
- * policies + owner's instruction): choosing a plan opens the website.
+ * /become-seller. Plans and payments are not shown inside the app (owner's
+ * instruction + store policies): buyers continue on the website.
  */
 export default function BecomeSellerScreen() {
   const { colors } = useAppTheme()
@@ -26,10 +26,10 @@ export default function BecomeSellerScreen() {
   const steps = [t.becomeSellerStepRegister, t.becomeSellerStepPlan, t.becomeSellerStepStore]
   const onPrimary = () => {
     if (!isAuthenticated) return router.push({ pathname: "/register", params: { next: "/become-seller" } })
-    if (!isVendor) return void Linking.openURL(`${WEBSITE}/tariffs`)
+    if (!isVendor) return void Linking.openURL(`${WEBSITE}/become-seller`)
     router.push((onboarding.data?.required ? "/seller/onboarding" : "/admin") as never)
   }
-  const label = !isAuthenticated ? t.becomeSellerCtaRegister : !isVendor ? t.becomeSellerCtaChoosePlan : onboarding.data?.required ? t.becomeSellerCtaSetUpStore : t.openSellerDashboard
+  const label = !isAuthenticated ? t.becomeSellerCtaRegister : !isVendor ? t.appBecomeSellerOnWebsite : onboarding.data?.required ? t.becomeSellerCtaSetUpStore : t.openSellerDashboard
   return (
     <SiteScreen>
       <View style={{ paddingHorizontal: 12, paddingVertical: 32 }}>
@@ -62,7 +62,6 @@ export default function BecomeSellerScreen() {
         </View>
         <View style={{ marginTop: 32, gap: 12 }}>
           <Button size="lg" fullWidth label={onboarding.isLoading ? t.loading : label} disabled={onboarding.isLoading} onPress={onPrimary} rightIcon={isAuthenticated && !isVendor ? <ExternalLink size={14} color={colors.primaryForeground} /> : undefined} />
-          <Button size="lg" variant="outline" fullWidth label={t.viewTariffs} rightIcon={<ExternalLink size={14} color={colors.foreground} />} onPress={() => void Linking.openURL(`${WEBSITE}/tariffs`)} />
         </View>
         {isVendor && onboarding.data?.required === false ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16 }}>
