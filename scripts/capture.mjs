@@ -49,8 +49,23 @@ for (const route of routes) {
     await page.goto(baseUrl + route, { waitUntil: "networkidle", timeout: 45000 })
   } catch {}
   await page.waitForTimeout(Number(process.env.WAIT_MS || 1500))
-  const file = path.join(outDir, `${name}.${suffix}.png`)
-  await page.screenshot({ path: file, fullPage: process.env.FULL === "1" })
-  console.log("saved", file)
+  const frames = Number(process.env.FRAMES || 1)
+  for (let i = 0; i < frames; i++) {
+    if (i > 0) {
+      // Scroll the page (website) or the largest scrollable element (React Native Web ScrollView).
+      await page.evaluate((dy) => {
+        const els = [...document.querySelectorAll("*")].filter(
+          (el) => el.scrollHeight > el.clientHeight + 20 && /(auto|scroll)/.test(getComputedStyle(el).overflowY),
+        )
+        els.sort((a, b) => b.clientHeight - a.clientHeight)
+        if (els[0] && els[0] !== document.documentElement && els[0] !== document.body) els[0].scrollBy(0, dy)
+        else window.scrollBy(0, dy)
+      }, 640)
+      await page.waitForTimeout(700)
+    }
+    const file = path.join(outDir, `${name}${frames > 1 ? `-${i + 1}` : ""}.${suffix}.png`)
+    await page.screenshot({ path: file })
+    console.log("saved", file)
+  }
 }
 await browser.close()

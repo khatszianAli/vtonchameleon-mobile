@@ -6,7 +6,7 @@ import { getApiBase, ensureOk } from "@/lib/api/http"
 
 function getServerApiBase(): string {
   return (
-    process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000"
+    getApiBase()
   )
 }
 

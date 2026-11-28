@@ -1,8 +1,9 @@
+import { getApiBase } from "@/lib/api/http"
 import type { ProductRecord } from "@/lib/api/products"
 
 function getServerApiBase(): string {
   return (
-    process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000"
+    getApiBase()
   )
 }
 

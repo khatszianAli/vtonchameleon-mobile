@@ -51,7 +51,7 @@ export function Chip({
           alignItems: "center",
           gap: 8,
           paddingHorizontal: 16,
-          height: 40,
+          height: 36,
           borderRadius: 999,
           borderWidth: 1,
           borderColor: active ? colors.primary : soft ? "rgba(8,145,178,0.3)" : colors.border,

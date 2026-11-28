@@ -30,9 +30,6 @@ export function toast(message: string, tone: Tone = "info") {
     emit()
   }, 3500)
 }
-export const notifySuccess = (m: string) => toast(m, "success")
-export const notifyError = (m: string) => toast(m, "error")
-export const notifyInfo = (m: string) => toast(m, "info")
 
 export function ToastHost() {
   const colors = useColors()
