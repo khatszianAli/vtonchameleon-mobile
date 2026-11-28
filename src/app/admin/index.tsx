@@ -6,6 +6,9 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
 import { SellerShell } from "@/components/seller/seller-shell"
+import { AdminOverview } from "@/components/staff/admin-overview"
+import { useAuth } from "@/context/auth-provider"
+import { isPlatformAdminRole } from "@/lib/auth/roles"
 import { AppText } from "@/components/ui/text"
 import { resolveAssetUrl } from "@/lib/api/http"
 import { fetchManageProducts } from "@/lib/api/products"
@@ -136,7 +139,13 @@ function Checklist({ completeness }: { completeness: NonNullable<ReturnType<type
 }
 
 /** /admin for sellers — onboarding checklist + analytics overview (site SellerOverviewContent). */
-export default function SellerOverviewScreen() {
+export default function AdminIndexScreen() {
+  const { user } = useAuth()
+  if (isPlatformAdminRole(user?.role)) return <AdminOverview />
+  return <SellerOverviewScreen />
+}
+
+function SellerOverviewScreen() {
   const { colors } = useAppTheme()
   const [period, setPeriod] = useState<SellerAnalyticsPeriod | null>(null)
   const checklist = useQuery({
