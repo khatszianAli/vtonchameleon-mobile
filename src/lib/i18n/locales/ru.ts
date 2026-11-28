@@ -2091,6 +2091,12 @@ export const ru = {
   superAdminAccessOnly: "Этот раздел доступен только супер-администратору.",
   moderatorLimitedModerationHint:
     "Модератор может блокировать чат и публикации, но не может банить или менять роли.",
+  // ── Mobile app only ──────────────────────────────────────────────
+  appPermissionDenied: "Нет доступа. Разрешите его в настройках телефона.",
+  appTakePhoto: "Сделать фото",
+  appChooseFromGallery: "Выбрать из галереи",
+  appShare: "Поделиться",
+  appOpenInBrowser: "Открыть в браузере",
 } as const
 
 export type Strings = {

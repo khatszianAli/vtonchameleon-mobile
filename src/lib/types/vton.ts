@@ -1,3 +1,5 @@
+import type { UploadFile } from "@/lib/upload-file"
+
 import type { SellerContactLink } from "@/lib/seller-contact-platforms"
 
 export type GarmentSize = "S" | "M" | "L" | "XL"
@@ -112,7 +114,7 @@ export interface StoredSelfie {
 
 export interface HumanSelfie {
   previewUrl: string
-  file: File
+  file: UploadFile
   fileName: string
   mimeType: string
 }

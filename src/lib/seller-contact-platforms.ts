@@ -123,7 +123,7 @@ export function find2GisEmbedLink(links: SellerContactLink[]): SellerContactLink
 
 export function newContactLink(): SellerContactLink {
   return {
-    id: crypto.randomUUID().slice(0, 12),
+    id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`.slice(0, 12),
     platform: "whatsapp",
     label: "WhatsApp",
     url: "",

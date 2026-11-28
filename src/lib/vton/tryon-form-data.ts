@@ -1,8 +1,9 @@
 import type { GarmentCategory, GarmentSize } from "../types/vton"
+import { appendUpload, type UploadFile } from "../upload-file"
 
 export interface TryOnFormDataParams {
-  humanImage: File
-  garmentImage?: File | null
+  humanImage: UploadFile
+  garmentImage?: UploadFile | null
   size: GarmentSize
   category?: GarmentCategory
   productId?: number | null
@@ -23,11 +24,11 @@ function normalizeCategory(category: GarmentCategory | undefined): GarmentCatego
   return "tops"
 }
 
-export function buildTryOnFormData(params: TryOnFormDataParams): FormData {
+export async function buildTryOnFormData(params: TryOnFormDataParams): Promise<FormData> {
   const form = new FormData()
-  form.append("human_image", params.humanImage, params.humanImage.name)
+  await appendUpload(form, "human_image", params.humanImage)
   if (params.garmentImage) {
-    form.append("garment_image", params.garmentImage, params.garmentImage.name)
+    await appendUpload(form, "garment_image", params.garmentImage)
   }
   form.append("size", params.size)
   form.append("category", normalizeCategory(params.category))

@@ -2074,4 +2074,10 @@ export const en = {
   superAdminAccessOnly: "This area is available only to super administrators.",
   moderatorLimitedModerationHint:
     "Moderators can block chat and posting, but cannot ban users or change roles.",
+  // ── Mobile app only ──────────────────────────────────────────────
+  appPermissionDenied: "Access denied. Allow it in your phone settings.",
+  appTakePhoto: "Take a photo",
+  appChooseFromGallery: "Choose from gallery",
+  appShare: "Share",
+  appOpenInBrowser: "Open in browser",
 } satisfies Strings

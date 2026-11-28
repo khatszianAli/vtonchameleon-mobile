@@ -1,3 +1,8 @@
+import { Directory, File, Paths } from "expo-file-system"
+import { Platform } from "react-native"
+
+import { isVideoUrl } from "@/lib/product-media"
+import type { UploadFile } from "@/lib/upload-file"
 import { handleApiUnauthorized } from "@/lib/auth/guest-guards"
 import { apiHeaders, getApiBase } from "@/lib/api/http"
 import type {
@@ -67,7 +72,7 @@ async function parseError(
 export async function urlToFile(
   url: string | null | undefined,
   filename: string,
-): Promise<File> {
+): Promise<UploadFile> {
   const input =
     url == null
       ? ""
@@ -80,48 +85,39 @@ export async function urlToFile(
     : extractGarmentImageUrl(null, input)
 
   if (!isValidGarmentAbsoluteUrl(absoluteUrl)) {
-    console.error("VTON Error - Invalid URL passed to urlToFile:", {
-      input: url,
-      resolved: absoluteUrl,
-    })
     throw new TryOnApiError(
       "Garment image URL is invalid or missing. Check that the product has an uploaded image.",
     )
   }
-
-  const uniqueUrl = `${absoluteUrl}${absoluteUrl.includes("?") ? "&" : "?"}_cb=${Date.now()}`
-
-  const response = await fetch(uniqueUrl, {
-    mode: "cors",
-    credentials: "omit",
-    cache: "no-store",
-  })
-  if (!response.ok) {
-    throw new TryOnApiError(
-      `Could not load garment image (${response.status}) from ${uniqueUrl}`,
-    )
-  }
-  const blob = await response.blob()
-  if (blob.type.startsWith("video/")) {
+  if (isVideoUrl(absoluteUrl)) {
     throw new TryOnApiError(
       "Для примерки нужно фото одежды на белом фоне, а не видео. Добавьте фото для примерки в карточке товара.",
     )
   }
-  const ext = uniqueUrl.split(".").pop()?.split("?")[0] ?? "jpg"
-  const mime = blob.type || `image/${ext === "png" ? "png" : "jpeg"}`
-  return new File([blob], filename, { type: mime })
+  const ext = absoluteUrl.split(".").pop()?.split("?")[0] ?? "jpg"
+  const type = `image/${ext === "png" ? "png" : "jpeg"}`
+  if (Platform.OS === "web") {
+    return { uri: absoluteUrl, name: filename, type }
+  }
+  // Native FormData uploads local files; download the garment into the cache first.
+  try {
+    const file = await File.downloadFileAsync(absoluteUrl, new Directory(Paths.cache), { idempotent: true })
+    return { uri: file.uri, name: filename, type }
+  } catch {
+    throw new TryOnApiError(`Could not load garment image from ${absoluteUrl}`)
+  }
 }
 
 export async function createTryOnJob(params: {
-  humanImage: File
-  garmentImage?: File | null
+  humanImage: UploadFile
+  garmentImage?: UploadFile | null
   size: GarmentSize
   category?: GarmentCategory
   productId?: number | null
   colorName?: string | null
   archiveSelfieConsent?: boolean
 }): Promise<TryOnCreateResponse> {
-  const form = buildTryOnFormData(params as TryOnFormDataParams)
+  const form = await buildTryOnFormData(params as TryOnFormDataParams)
 
   const response = await fetch(`${getApiBase()}/api/tryon`, {
     method: "POST",

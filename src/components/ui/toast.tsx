@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react"
-import { View } from "react-native"
+import { Pressable, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { AppText } from "@/components/ui/text"
 import { useColors } from "@/theme/theme-provider"
 
 type Tone = "success" | "error" | "info"
+interface ToastAction {
+  label: string
+  onPress: () => void
+}
 interface ToastItem {
   id: number
   message: string
   tone: Tone
+  action?: ToastAction
 }
 
 let listeners: ((items: ToastItem[]) => void)[] = []
@@ -21,14 +26,14 @@ function emit() {
 }
 
 /** Sonner-like toasts (`notifySuccess` / `notifyError` on the site). */
-export function toast(message: string, tone: Tone = "info") {
-  const item = { id: nextId++, message, tone }
+export function toast(message: string, tone: Tone = "info", action?: ToastAction) {
+  const item = { id: nextId++, message, tone, action }
   items = [...items, item].slice(-3)
   emit()
   setTimeout(() => {
     items = items.filter((i) => i.id !== item.id)
     emit()
-  }, 3500)
+  }, action ? 5000 : 3500)
 }
 
 export function ToastHost() {
@@ -43,10 +48,16 @@ export function ToastHost() {
   }, [])
   if (!list.length) return null
   return (
-    <View pointerEvents="none" style={{ position: "absolute", top: insets.top + 8, left: 12, right: 12, gap: 8 }}>
+    <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + 8, left: 12, right: 12, gap: 8 }}>
       {list.map((item) => (
-        <View
+        <Pressable
           key={item.id}
+          disabled={!item.action}
+          onPress={() => {
+            items = items.filter((i) => i.id !== item.id)
+            emit()
+            item.action?.onPress()
+          }}
           style={{
             backgroundColor: colors.card,
             borderRadius: 8,
@@ -64,7 +75,12 @@ export function ToastHost() {
           <AppText size={14} weight="medium" color={item.tone === "error" ? colors.destructive : colors.foreground}>
             {item.message}
           </AppText>
-        </View>
+          {item.action ? (
+            <AppText size={14} weight="semibold" color={colors.primary} style={{ marginTop: 6 }}>
+              {item.action.label}
+            </AppText>
+          ) : null}
+        </Pressable>
       ))}
     </View>
   )

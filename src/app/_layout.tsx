@@ -20,6 +20,7 @@ import { ChatUnreadProvider } from "@/context/chat-unread"
 import { CityProvider } from "@/context/city-provider"
 import { FavoritesProvider } from "@/context/favorites-provider"
 import { LocaleProvider } from "@/context/locale-provider"
+import { VtonProvider } from "@/context/vton-provider"
 import { AppThemeProvider, useAppTheme } from "@/theme/theme-provider"
 
 void SplashScreen.preventAutoHideAsync()
@@ -57,9 +58,9 @@ export default function RootLayout() {
                 <CityProvider>
                   <FavoritesProvider>
                     <ChatUnreadProvider>
-
+                      <VtonProvider>
                         <ThemedStack />
-
+                      </VtonProvider>
                     </ChatUnreadProvider>
                   </FavoritesProvider>
                 </CityProvider>
