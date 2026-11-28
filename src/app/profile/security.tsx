@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { router } from "expo-router"
 import { ChevronLeft, Globe, Monitor } from "lucide-react-native"
 import { useState } from "react"
-import { Alert, Linking, Pressable, View } from "react-native"
+import { Linking, Pressable, View } from "react-native"
 
 import { PasswordRequirements } from "@/components/auth/auth-ui"
 import { SectionCard } from "@/components/profile/profile-sections"
@@ -12,6 +12,7 @@ import { FieldLabel } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
 import { useAuth } from "@/context/auth-provider"
+import { confirmAction } from "@/lib/confirm"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
 import { changePassword } from "@/lib/api/auth"
 import { deleteAccount, fetchAuthSessions, revokeAllAuthSessions, revokeAuthSession } from "@/lib/api/users"
@@ -146,28 +147,20 @@ function DeleteAccountSection() {
   const [password, setPassword] = useState("")
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const submit = () => {
+  const submit = async () => {
     if (confirm.trim().toUpperCase() !== "DELETE") return setError(t.deleteAccountConfirmLabel)
     setError(null)
-    Alert.alert(t.deleteAccountTitle, t.deleteAccountDesc, [
-      { text: t.cancel, style: "cancel" },
-      {
-        text: t.deleteAccountAction,
-        style: "destructive",
-        onPress: async () => {
-          setDeleting(true)
-          try {
-            await deleteAccount({ confirm: confirm.trim(), password: password || undefined })
-            notifySuccess(t.deleteAccountSuccess)
-            logout()
-          } catch (err) {
-            notifyError(err, t.deleteAccountFailed)
-          } finally {
-            setDeleting(false)
-          }
-        },
-      },
-    ])
+    if (!(await confirmAction(`${t.deleteAccountTitle}\n\n${t.deleteAccountDesc}`, { confirmLabel: t.deleteAccountAction }))) return
+    setDeleting(true)
+    try {
+      await deleteAccount({ confirm: confirm.trim(), password: password || undefined })
+      notifySuccess(t.deleteAccountSuccess)
+      logout()
+    } catch (err) {
+      notifyError(err, t.deleteAccountFailed)
+    } finally {
+      setDeleting(false)
+    }
   }
   return (
     <SectionCard title={t.privacyAndDataTitle} description={t.privacyAndDataDesc}>

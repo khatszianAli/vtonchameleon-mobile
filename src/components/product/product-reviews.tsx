@@ -1,7 +1,7 @@
 import { router } from "expo-router"
 import { Heart, Pencil, Sparkles, Star, Trash2 } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { Alert, Pressable, View } from "react-native"
+import { Pressable, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,16 +19,16 @@ import {
   type ProductReview,
   type ReviewComment,
 } from "@/lib/api/reviews"
+import { confirmAction } from "@/lib/confirm"
 import { t } from "@/lib/i18n/strings"
 import { notifyError, notifySuccess } from "@/lib/notifications"
 import { productReviewsPath } from "@/lib/product-routes"
 import { useAppTheme } from "@/theme/theme-provider"
 
 function confirmDelete(onYes: () => void) {
-  Alert.alert(t.delete, undefined, [
-    { text: t.cancel, style: "cancel" },
-    { text: "OK", style: "destructive", onPress: onYes },
-  ])
+  void confirmAction(t.delete).then((ok) => {
+    if (ok) onYes()
+  })
 }
 
 function LikeButton({ count, liked, onToggle }: { count: number; liked: boolean; onToggle: () => Promise<{ liked: boolean; like_count: number }> }) {

@@ -3,7 +3,7 @@ import { Image } from "expo-image"
 import { router } from "expo-router"
 import { Check, ChevronRight, KeyRound, MapPin, Pencil, Shield, Star, Trash2 } from "lucide-react-native"
 import { useEffect, useState, type ReactNode } from "react"
-import { Alert, Pressable, Switch, View } from "react-native"
+import { Pressable, Switch, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { FieldLabel, OptionList } from "@/components/ui/dialog"
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
 import { useAuth } from "@/context/auth-provider"
 import { useVton } from "@/context/vton-provider"
+import { confirmAction } from "@/lib/confirm"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
 import { createDeliveryAddress, deleteDeliveryAddress, fetchDeliveryAddresses, updateDeliveryAddress, type DeliveryAddress } from "@/lib/api/addresses"
 import { clearTryOnHistory, fetchTryOnHistory } from "@/lib/api/tryon-history"
@@ -41,14 +42,7 @@ export function SectionCard({ title, description, children }: { title?: string; 
   )
 }
 
-function confirm(message: string): Promise<boolean> {
-  return new Promise((resolve) =>
-    Alert.alert(message, undefined, [
-      { text: t.cancel, style: "cancel", onPress: () => resolve(false) },
-      { text: "OK", style: "destructive", onPress: () => resolve(true) },
-    ]),
-  )
-}
+const confirm = (message: string) => confirmAction(message)
 
 export function AccountSecurityCard() {
   const { colors } = useAppTheme()

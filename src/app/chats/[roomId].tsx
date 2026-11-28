@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { router, useLocalSearchParams } from "expo-router"
 import { ArrowLeft, Flag, ImagePlus, MoreVertical, Send, ShieldBan, Smile, Sticker, X } from "lucide-react-native"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native"
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { CounterpartyAvatar, MessageBubble, ProductBanner } from "@/components/chat/chat-ui"
@@ -17,6 +17,7 @@ import { useAuth } from "@/context/auth-provider"
 import { setActiveChatRoomId, useChatUnread } from "@/context/chat-unread"
 import { useChatMultiplexedWs } from "@/hooks/use-chat-multiplexed-ws"
 import { useRequireAuth } from "@/hooks/use-require-auth"
+import { confirmAction } from "@/lib/confirm"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
 import {
   blockChatUser,
@@ -194,24 +195,16 @@ export default function ChatRoomScreen() {
       notifyError(err, t.couldNotAddReaction)
     }
   }
-  const remove = (message: ChatMessage) => {
+  const remove = async (message: ChatMessage) => {
     setActionsFor(null)
-    Alert.alert(t.delete, undefined, [
-      { text: t.cancel, style: "cancel" },
-      {
-        text: "OK",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            const result = await deleteChatMessage(roomId, message.id)
-            if (result.room_removed) return router.replace("/chats")
-            setMessages((prev) => mergeChatMessage(prev, result.message))
-          } catch (err) {
-            notifyError(err, t.couldNotDelete)
-          }
-        },
-      },
-    ])
+    if (!(await confirmAction(t.delete))) return
+    try {
+      const result = await deleteChatMessage(roomId, message.id)
+      if (result.room_removed) return router.replace("/chats")
+      setMessages((prev) => mergeChatMessage(prev, result.message))
+    } catch (err) {
+      notifyError(err, t.couldNotDelete)
+    }
   }
   const toggleBlock = async () => {
     setMenuOpen(false)

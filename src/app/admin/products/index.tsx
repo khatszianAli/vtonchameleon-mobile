@@ -3,13 +3,14 @@ import { Image } from "expo-image"
 import { router } from "expo-router"
 import { Copy, Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { Alert, Pressable, View } from "react-native"
+import { Pressable, View } from "react-native"
 
 import { SellerShell } from "@/components/seller/seller-shell"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
 import { useAuth } from "@/context/auth-provider"
+import { confirmAction } from "@/lib/confirm"
 import { resolveAssetUrl } from "@/lib/api/http"
 import { deleteProduct, duplicateProduct, fetchManageProducts, quickUpdateProduct, type ProductRecord } from "@/lib/api/products"
 import { formatProductPrice } from "@/lib/currency"
@@ -128,10 +129,9 @@ export default function SellerProductsScreen() {
                   label={t.productDelete}
                   leftIcon={<Trash2 size={14} color={colors.destructive} />}
                   onPress={() =>
-                    Alert.alert(t.confirmDeleteProductDetailed, undefined, [
-                      { text: t.cancel, style: "cancel" },
-                      { text: t.delete, style: "destructive", onPress: () => void act(p.id, () => deleteProduct(p.id), t.productDeleted, t.deleteFailed) },
-                    ])
+                    void confirmAction(t.confirmDeleteProductDetailed, { confirmLabel: t.delete }).then((ok) => {
+                      if (ok) void act(p.id, () => deleteProduct(p.id), t.productDeleted, t.deleteFailed)
+                    })
                   }
                 />
               </View>

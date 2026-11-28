@@ -3,13 +3,14 @@ import { Image } from "expo-image"
 import { router } from "expo-router"
 import { Trash2 } from "lucide-react-native"
 import { useState } from "react"
-import { Alert, Pressable, View, useWindowDimensions } from "react-native"
+import { Pressable, View, useWindowDimensions } from "react-native"
 
 import { PageTitle } from "@/components/layout/dashboard-screen"
 import { ProfileShell } from "@/components/profile/profile-shell"
 import { Button } from "@/components/ui/button"
 import { AppText } from "@/components/ui/text"
 import { TryOnHistoryLightbox, type TryOnHistoryPreview } from "@/components/vton/try-on-history-lightbox"
+import { confirmAction } from "@/lib/confirm"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
 import { resolveAssetUrl } from "@/lib/api/http"
 import { clearTryOnHistory, deleteTryOnHistoryItem, fetchTryOnHistory, type TryOnHistoryRecord } from "@/lib/api/tryon-history"
@@ -28,14 +29,7 @@ function subtitleFor(item: TryOnHistoryRecord): string {
   return parts.join(" · ")
 }
 
-function confirm(message: string): Promise<boolean> {
-  return new Promise((resolve) =>
-    Alert.alert(message, undefined, [
-      { text: t.cancel, style: "cancel", onPress: () => resolve(false) },
-      { text: "OK", style: "destructive", onPress: () => resolve(true) },
-    ]),
-  )
-}
+const confirm = (message: string) => confirmAction(message)
 
 /** /profile/wardrobe — saved try-on looks in two columns (site masonry grid). */
 export default function WardrobeScreen() {
