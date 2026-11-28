@@ -3,7 +3,6 @@ import { User } from "lucide-react-native"
 import { useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 
-import { AppText } from "@/components/ui/text"
 import { pickImage } from "@/components/vton/selfie-picker"
 import { resolveAssetUrl } from "@/lib/api/http"
 import { uploadUserAvatar } from "@/lib/api/users"

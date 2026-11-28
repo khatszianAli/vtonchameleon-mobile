@@ -2,6 +2,8 @@ import type { UploadFile } from "@/lib/upload-file"
 
 import type { SellerContactLink } from "@/lib/seller-contact-platforms"
 
+import type { ProductMediaMetaByColor } from "@/lib/product-media"
+
 export type GarmentSize = "S" | "M" | "L" | "XL"
 
 /** Colab FASHN worker garment routing — must match backend FormData values. */
@@ -57,8 +59,6 @@ export interface SellerProfile {
 export function sellerDisplayName(seller: SellerProfile): string {
   return seller.shopName?.trim() || seller.name
 }
-
-import type { ProductMediaMetaByColor } from "@/lib/product-media"
 
 export type ImagesByColor = Record<string, string[]>
 

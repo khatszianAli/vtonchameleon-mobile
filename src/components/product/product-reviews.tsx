@@ -71,7 +71,7 @@ export function StarPicker({ value, onChange, disabled }: { value: number; onCha
 }
 
 export function ProductReviewForm({ productId, seed, onSaved }: { productId: number; seed: { reviewId: number | null; rating: number; body: string }; onSaved: () => Promise<void> }) {
-  const { isDark, colors } = useAppTheme()
+  const { isDark } = useAppTheme()
   const { isAuthenticated } = useAuth()
   const [rating, setRating] = useState(seed.rating)
   const [body, setBody] = useState(seed.body)

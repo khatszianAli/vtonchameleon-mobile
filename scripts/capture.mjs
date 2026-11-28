@@ -70,6 +70,15 @@ for (const route of routes) {
     await page.goto(baseUrl + route, { waitUntil: "networkidle", timeout: 45000 })
   } catch {}
   await page.waitForTimeout(Number(process.env.WAIT_MS || 1500))
+  // Optional: click a button by its text (e.g. CLICK_TEXT="Добавить шаблон"), then scroll a text into view.
+  if (process.env.CLICK_TEXT) {
+    await page.getByText(process.env.CLICK_TEXT, { exact: true }).last().click().catch((e) => console.log("click failed", e.message))
+    await page.waitForTimeout(800)
+  }
+  if (process.env.SCROLL_TEXT) {
+    await page.getByText(process.env.SCROLL_TEXT, { exact: true }).last().evaluate((el) => el.scrollIntoView({ block: "start" })).catch((e) => console.log("scroll failed", e.message))
+    await page.waitForTimeout(800)
+  }
   const frames = Number(process.env.FRAMES || 1)
   for (let i = 0; i < frames; i++) {
     if (i > 0) {

@@ -326,7 +326,7 @@ export function tryOnGarmentImageForColor(
 export function tryOnGarmentImageForProduct(
   product: {
     imagesByColor?: ImagesByColor
-    colors?: Array<{ name?: string }>
+    colors?: { name?: string }[]
   },
   colorName?: string,
 ): string {
@@ -396,15 +396,15 @@ export function parseMediaMetaByColor(raw: unknown): ProductMediaMetaByColor {
 }
 
 export function serializeMediaMetaByColor(
-  blocks: Array<{
+  blocks: {
     colorName: string
     tryOnHidden: boolean
-    galleryItems?: Array<{
+    galleryItems?: {
       type: string
       video?: { kind: string; url?: string }
       cover?: { kind: string; url?: string } | null
-    }>
-  }>,
+    }[]
+  }[],
 ): ProductMediaMetaByColor {
   const result: ProductMediaMetaByColor = {}
   for (const block of blocks) {

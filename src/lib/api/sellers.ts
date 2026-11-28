@@ -1,8 +1,8 @@
 import type { ProductRecord, SellerProfileRecord } from "@/lib/api/products"
-
-export type { SellerProfileRecord }
 import { throwIfNotOk } from "@/lib/api/api-error"
 import { apiHeaders, authHeaders, getApiBase } from "@/lib/api/http"
+
+export type { SellerProfileRecord }
 
 export async function fetchSeller(id: number): Promise<SellerProfileRecord> {
   const res = await fetch(`${getApiBase()}/api/sellers/${id}`, {

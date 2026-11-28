@@ -4,7 +4,7 @@ export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"
 
 export function reactionEntries(
   reactions: MessageReactions | undefined,
-): Array<[string, number[]]> {
+): [string, number[]][] {
   if (!reactions) return []
   return Object.entries(reactions).filter(([, ids]) => ids.length > 0)
 }

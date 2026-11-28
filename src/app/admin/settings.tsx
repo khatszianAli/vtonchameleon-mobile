@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useLocalSearchParams } from "expo-router"
-import { ArrowRight, CheckCircle2, Circle, Plus, Store, Trash2, UserRound } from "lucide-react-native"
+import { ArrowRight, CheckCircle2, Circle, MapPin, MessageCircle, Plus, Ruler, Store, Trash2, UserRound } from "lucide-react-native"
 import { router, type Href } from "expo-router"
 import { useEffect, useState } from "react"
 import { Pressable, Switch, View } from "react-native"
@@ -9,6 +9,8 @@ import { ProfileAvatarUpload } from "@/components/profile/profile-avatar-upload"
 import { SectionCard, ThemeSettingsSection } from "@/components/profile/profile-sections"
 import { SellerAvatar } from "@/components/seller/seller-bits"
 import { SellerShell } from "@/components/seller/seller-shell"
+import { StoreHubSection, StorefrontPreviewCard } from "@/components/seller/store-hub-section"
+import { StoreSizeTemplatesEditor } from "@/components/seller/store-size-templates-editor"
 import { Button } from "@/components/ui/button"
 import { FieldLabel } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -19,6 +21,7 @@ import { useCity } from "@/context/city-provider"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
 import { fetchSellerSettings, patchSellerSettings, uploadSellerAvatar } from "@/lib/api/seller-settings"
 import { fetchManageProducts } from "@/lib/api/products"
+import { toTemplateInput, type StoreSizeTemplate } from "@/lib/api/store-size-templates"
 import { buildSellerProfileCompleteness } from "@/lib/seller-profile-completeness"
 import { updateProfile } from "@/lib/api/users"
 import { displayCityName } from "@/lib/i18n/city-display"
@@ -29,7 +32,7 @@ import { isValidPhone } from "@/lib/validation/phone"
 import { useAppTheme } from "@/theme/theme-provider"
 
 function ShopTab() {
-  const { colors } = useAppTheme()
+  const { colors, isDark } = useAppTheme()
   const { refreshUser } = useAuth()
   const { cities } = useCity()
   const settings = useQuery({ queryKey: ["seller-settings"], queryFn: fetchSellerSettings })
@@ -38,6 +41,8 @@ function ShopTab() {
   const [cityIds, setCityIds] = useState<number[]>([])
   const [delivery, setDelivery] = useState(false)
   const [links, setLinks] = useState<SellerContactLink[]>([])
+  const [sizeTemplates, setSizeTemplates] = useState<StoreSizeTemplate[]>([])
+  const productsQuery = useQuery({ queryKey: ["manage-products"], queryFn: () => fetchManageProducts() })
   const [saving, setSaving] = useState(false)
   const [avatarUploading, setAvatarUploading] = useState(false)
   useEffect(() => {
@@ -47,6 +52,7 @@ function ShopTab() {
     setDescription(s.shop_description ?? "")
     setCityIds(s.city_ids ?? [])
     setDelivery(Boolean(s.provides_delivery))
+    setSizeTemplates(s.size_templates ?? [])
     setLinks(resolveSellerContactLinks({ contactLinks: mapApiContactLinks(s.contact_links), whatsapp: s.whatsapp, instagram: s.instagram, location2gis: s.location_2gis }))
   }, [settings.data])
 
@@ -60,6 +66,7 @@ function ShopTab() {
         contact_links: links.filter((l) => l.url.trim()).map((l) => ({ id: l.id, platform: l.platform, label: l.label ?? defaultLabelForPlatform(l.platform), url: l.url.trim() })),
         city_ids: cityIds,
         provides_delivery: delivery,
+        size_templates: sizeTemplates.map(toTemplateInput),
       })
       await settings.refetch()
       await refreshUser()
@@ -96,7 +103,7 @@ function ShopTab() {
       </View>
     )
   }
-  const productCount = useQuery({ queryKey: ["manage-products"], queryFn: () => fetchManageProducts() }).data?.length ?? 0
+  const productCount = productsQuery.data?.length ?? 0
   const completeness = settings.data ? buildSellerProfileCompleteness(settings.data, productCount) : null
   const missing = (completeness?.items ?? []).filter((i) => !i.completed && !i.optional && i.id !== "description" && i.id !== "name")
   return (
@@ -134,7 +141,7 @@ function ShopTab() {
           </View>
         </SectionCard>
       ) : null}
-      <SectionCard title={t.storeHubProfileTitle} description={t.storeHubProfileDesc}>
+      <StoreHubSection icon={Store} title={t.storeHubProfileTitle} description={t.storeHubProfileDesc}>
         <Pressable onPress={() => void changeAvatar()} disabled={avatarUploading} style={{ flexDirection: "row", alignItems: "center", gap: 12, opacity: avatarUploading ? 0.6 : 1 }}>
           <SellerAvatar avatarUrl={settings.data?.avatar_url} size={64} />
           <AppText size={14} weight="medium" color={colors.primary}>
@@ -149,8 +156,8 @@ function ShopTab() {
           <FieldLabel>{t.storeDescriptionLabel}</FieldLabel>
           <Input value={description} onChangeText={setDescription} multiline maxLength={1000} style={{ minHeight: 100, textAlignVertical: "top" }} />
         </View>
-      </SectionCard>
-      <SectionCard title={t.storeHubContactsTitle} description={t.storeHubContactsDesc}>
+      </StoreHubSection>
+      <StoreHubSection icon={MessageCircle} title={t.storeHubContactsTitle} description={t.storeHubContactsDesc}>
         {links.map((link) => (
           <View key={link.id} style={{ gap: 6, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: 10 }}>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -173,9 +180,11 @@ function ShopTab() {
             </View>
           </View>
         ))}
-        <Button variant="outline" label={t.addContact} leftIcon={<Plus size={14} color={colors.foreground} />} onPress={() => setLinks((prev) => [...prev, newContactLink()])} />
-      </SectionCard>
-      <SectionCard title={t.storeHubCitiesTitle} description={t.storeHubCitiesDesc}>
+        <View style={{ alignSelf: "flex-start" }}>
+          <Button variant="outline" size="sm" label={t.addContact} leftIcon={<Plus size={16} color={colors.foreground} />} onPress={() => setLinks((prev) => [...prev, newContactLink()])} />
+        </View>
+      </StoreHubSection>
+      <StoreHubSection icon={MapPin} title={t.storeHubCitiesTitle} description={t.storeHubCitiesDesc}>
         <FieldLabel>{t.storeOperatingCities}</FieldLabel>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           {cities.map((c) => {
@@ -189,21 +198,25 @@ function ShopTab() {
             )
           })}
         </View>
-        <AppText size={12} muted>
+        <AppText size={14} muted>
           {t.storeHubCitiesProductsHint}
         </AppText>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: isDark ? "rgba(255,255,255,0.03)" : "rgba(250,250,249,0.9)", padding: 16 }}>
           <View style={{ flex: 1 }}>
             <AppText size={14} weight="medium">
               {t.offerDeliveryLabel}
             </AppText>
-            <AppText size={12} muted>
+            <AppText size={14} muted style={{ marginTop: 4 }}>
               {t.offerDeliveryDesc}
             </AppText>
           </View>
           <Switch value={delivery} onValueChange={setDelivery} trackColor={{ true: colors.primary, false: colors.secondary }} thumbColor="#fff" />
         </View>
-      </SectionCard>
+      </StoreHubSection>
+      <StoreHubSection icon={Ruler} title={t.storeHubSizeTemplatesTitle} description={t.storeHubSizeTemplatesDesc}>
+        <StoreSizeTemplatesEditor value={sizeTemplates} onChange={setSizeTemplates} disabled={saving} />
+      </StoreHubSection>
+      <StorefrontPreviewCard />
       <Button variant="auth" size="lg" label={saving ? t.saving : t.saveShopSettings} disabled={saving} onPress={() => void save()} fullWidth />
     </View>
   )
