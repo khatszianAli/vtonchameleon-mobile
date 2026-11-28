@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 import { useLocalSearchParams } from "expo-router"
-import { Plus, Settings, Trash2, UserRound } from "lucide-react-native"
+import { ArrowRight, CheckCircle2, Circle, Plus, Store, Trash2, UserRound } from "lucide-react-native"
+import { router, type Href } from "expo-router"
 import { useEffect, useState } from "react"
 import { Pressable, Switch, View } from "react-native"
 
-import { PageTitle } from "@/components/layout/dashboard-screen"
 import { ProfileAvatarUpload } from "@/components/profile/profile-avatar-upload"
 import { SectionCard, ThemeSettingsSection } from "@/components/profile/profile-sections"
 import { SellerAvatar } from "@/components/seller/seller-bits"
@@ -18,6 +18,8 @@ import { useAuth } from "@/context/auth-provider"
 import { useCity } from "@/context/city-provider"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
 import { fetchSellerSettings, patchSellerSettings, uploadSellerAvatar } from "@/lib/api/seller-settings"
+import { fetchManageProducts } from "@/lib/api/products"
+import { buildSellerProfileCompleteness } from "@/lib/seller-profile-completeness"
 import { updateProfile } from "@/lib/api/users"
 import { t } from "@/lib/i18n/strings"
 import { notifyAdminError, notifyError, notifySuccess } from "@/lib/notifications"
@@ -93,8 +95,44 @@ function ShopTab() {
       </View>
     )
   }
+  const productCount = useQuery({ queryKey: ["manage-products"], queryFn: () => fetchManageProducts() }).data?.length ?? 0
+  const completeness = settings.data ? buildSellerProfileCompleteness(settings.data, productCount) : null
+  const missing = (completeness?.items ?? []).filter((i) => !i.completed && !i.optional && i.id !== "description" && i.id !== "name")
   return (
     <View style={{ gap: 24 }}>
+      {missing.length ? (
+        <View style={{ borderRadius: 12, borderWidth: 1, borderColor: "#fde68a", backgroundColor: "#fffbeb", padding: 16, gap: 8 }}>
+          <AppText size={14} weight="medium" color="#451a03">
+            {t.storeTrustSellerHint}
+          </AppText>
+          {missing.map((item) => (
+            <Pressable key={item.id} onPress={() => router.push(item.href as Href)} style={{ flexDirection: "row", alignItems: "center", borderRadius: 8, borderWidth: 1, borderColor: "#fde68a", backgroundColor: "rgba(255,255,255,0.6)", paddingHorizontal: 12, paddingVertical: 10 }}>
+              <AppText size={14} color="#451a03" style={{ flex: 1 }}>
+                {item.label}
+              </AppText>
+              <ArrowRight size={16} color="#451a03" />
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {completeness ? (
+        <SectionCard title={t.storeHubCompletenessTitle} description={t.storeHubCompletenessDesc}>
+          <AppText size={14} weight="semibold" color={colors.cyan700}>
+            {completeness.percent}%
+          </AppText>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.muted, overflow: "hidden" }}>
+            <View style={{ width: `${completeness.percent}%`, height: "100%", backgroundColor: colors.primary }} />
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {completeness.items.map((item) => (
+              <View key={item.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: item.completed ? "rgba(8,145,178,0.3)" : colors.border, backgroundColor: item.completed ? "rgba(8,145,178,0.06)" : "transparent", paddingHorizontal: 10, paddingVertical: 4 }}>
+                {item.completed ? <CheckCircle2 size={14} color={colors.primary} /> : <Circle size={14} color={colors.mutedForeground} />}
+                <AppText size={12}>{item.label}</AppText>
+              </View>
+            ))}
+          </View>
+        </SectionCard>
+      ) : null}
       <SectionCard title={t.storeHubProfileTitle} description={t.storeHubProfileDesc}>
         <Pressable onPress={() => void changeAvatar()} disabled={avatarUploading} style={{ flexDirection: "row", alignItems: "center", gap: 12, opacity: avatarUploading ? 0.6 : 1 }}>
           <SellerAvatar avatarUrl={settings.data?.avatar_url} size={64} />
@@ -165,7 +203,7 @@ function ShopTab() {
           <Switch value={delivery} onValueChange={setDelivery} trackColor={{ true: colors.primary, false: colors.secondary }} thumbColor="#fff" />
         </View>
       </SectionCard>
-      <Button label={saving ? t.saving : t.saveShopSettings} disabled={saving} onPress={() => void save()} fullWidth />
+      <Button variant="auth" size="lg" label={saving ? t.saving : t.saveShopSettings} disabled={saving} onPress={() => void save()} fullWidth />
     </View>
   )
 }
@@ -246,7 +284,7 @@ export default function SellerSettingsScreen() {
   useEffect(() => {
     if (params.tab === "account" || params.tab === "shop") setTab(params.tab)
   }, [params.tab])
-  const item = (value: "account" | "shop", label: string, Icon: typeof Settings) => (
+  const item = (value: "account" | "shop", label: string, Icon: typeof Store) => (
     <Pressable onPress={() => setTab(value)} style={{ flex: 1, minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 8, backgroundColor: tab === value ? colors.background : "transparent" }}>
       <Icon size={16} color={colors.foreground} />
       <AppText size={13} weight="medium">
@@ -256,10 +294,12 @@ export default function SellerSettingsScreen() {
   )
   return (
     <SellerShell>
-      <PageTitle title={t.navMyStore} subtitle={t.storeHubPageDesc} />
+      <AppText size={14} muted style={{ marginBottom: 16 }}>
+        {t.storeHubPageDesc}
+      </AppText>
       <View style={{ flexDirection: "row", borderRadius: 10, backgroundColor: colors.muted, padding: 4, marginBottom: 24 }}>
         {item("account", t.personalDataTab, UserRound)}
-        {item("shop", t.navMyStore, Settings)}
+        {item("shop", t.navMyStore, Store)}
       </View>
       {tab === "shop" ? <ShopTab /> : <AccountTab />}
     </SellerShell>

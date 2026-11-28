@@ -5,7 +5,6 @@ import { Copy, Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react-na
 import { useMemo, useState } from "react"
 import { Alert, Pressable, View } from "react-native"
 
-import { PageTitle } from "@/components/layout/dashboard-screen"
 import { SellerShell } from "@/components/seller/seller-shell"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -51,11 +50,10 @@ export default function SellerProductsScreen() {
 
   return (
     <SellerShell refreshing={products.isRefetching} onRefresh={() => void products.refetch()}>
-      <PageTitle
-        title={t.navMyListings}
-        subtitle={t.productWorkbenchDesc}
-        action={<Button size="sm" label={t.addProduct} disabled={postingBlocked} leftIcon={<Plus size={14} color={colors.primaryForeground} />} onPress={() => router.push("/admin/products/new")} />}
-      />
+      <AppText size={14} muted style={{ marginBottom: 12 }}>
+        {t.productWorkbenchDesc}
+      </AppText>
+      <Button fullWidth label={t.addProduct} disabled={postingBlocked} leftIcon={<Plus size={14} color={colors.primaryForeground} />} onPress={() => router.push("/admin/products/new")} style={{ marginBottom: 16 }} />
       {postingBlocked ? (
         <View style={{ borderRadius: 8, borderWidth: 1, borderColor: "rgba(223,32,46,0.4)", backgroundColor: "rgba(223,32,46,0.05)", padding: 12, marginBottom: 16 }}>
           <AppText size={14} color={colors.destructive}>
@@ -73,6 +71,11 @@ export default function SellerProductsScreen() {
           <AppText size={14} muted align="center">
             {query.trim() ? t.noProductsFilterEmpty : t.noProductsSellerEmpty}
           </AppText>
+          {!query.trim() ? (
+            <View style={{ alignItems: "center", marginTop: 16 }}>
+              <Button label={t.addProduct} disabled={postingBlocked} leftIcon={<Plus size={14} color={colors.primaryForeground} />} onPress={() => router.push("/admin/products/new")} />
+            </View>
+          ) : null}
         </View>
       ) : null}
       <View style={{ gap: 12 }}>

@@ -65,7 +65,7 @@ export default function LoginScreen() {
         <AuthPrimaryButton label={loading ? t.signingIn : t.signIn} disabled={loading} onPress={() => void submit()} />
       </View>
       <AppText size={14} color={colors.neutral500} align="center" style={{ marginTop: 24 }}>
-        {t.noAccount} <AuthLink label={t.register} href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"} />
+        {t.noAccount} <AuthLink size={14} label={t.register} href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"} />
       </AppText>
     </AuthShell>
   )

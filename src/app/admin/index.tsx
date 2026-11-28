@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 import { Image } from "expo-image"
 import { router, type Href } from "expo-router"
-import { CheckCircle2, ChevronDown, ChevronUp, Circle } from "lucide-react-native"
+import { CheckCircle2, ChevronDown, ChevronUp, Circle, ClipboardList, Lock } from "lucide-react-native"
 import { useEffect, useState, type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
-import { PageTitle } from "@/components/layout/dashboard-screen"
 import { SellerShell } from "@/components/seller/seller-shell"
 import { AppText } from "@/components/ui/text"
 import { resolveAssetUrl } from "@/lib/api/http"
@@ -74,6 +73,68 @@ function Stat({ label, value }: { label: string; value: number | string }) {
   )
 }
 
+function Checklist({ completeness }: { completeness: NonNullable<ReturnType<typeof buildSellerProfileCompleteness>> }) {
+  const { colors } = useAppTheme()
+  const [open, setOpen] = useState(false)
+  const next = completeness.items.find((i) => !i.completed && !i.optional) ?? completeness.items.find((i) => !i.completed)
+  return (
+    <View style={{ borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: 16, gap: 12 }}>
+      <Pressable onPress={() => setOpen((v) => !v)} style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(8,145,178,0.1)", alignItems: "center", justifyContent: "center" }}>
+          <ClipboardList size={18} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText size={16} weight="semibold">
+            {t.checklistTitle}
+          </AppText>
+          <AppText size={14} weight="medium" style={{ marginTop: 4 }}>
+            {t.checklistProgressLabel(completeness.percent)}
+          </AppText>
+          <AppText size={12} muted>
+            {t.checklistProgress(completeness.requiredCompleted, completeness.requiredTotal)}
+          </AppText>
+        </View>
+        {open ? <ChevronUp size={18} color={colors.foreground} /> : <ChevronDown size={18} color={colors.foreground} />}
+      </Pressable>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.muted, overflow: "hidden" }}>
+        <View style={{ width: `${completeness.percent}%`, height: "100%", backgroundColor: colors.primary }} />
+      </View>
+      {open ? (
+        <>
+          <AppText size={12} muted>
+            {t.checklistSubtitle}
+          </AppText>
+          {completeness.items.map((item) => (
+            <Pressable key={item.id} disabled={item.completed} onPress={() => router.push(item.href as Href)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              {item.completed ? <CheckCircle2 size={18} color={colors.primary} /> : <Circle size={18} color={colors.mutedForeground} />}
+              <AppText size={14} style={{ flex: 1, textDecorationLine: item.completed ? "line-through" : "none" }} muted={item.completed}>
+                {item.label}
+                {item.optional ? ` · ${t.optional}` : ""}
+              </AppText>
+              {!item.completed ? (
+                <AppText size={12} weight="medium" color={colors.primary}>
+                  {item.ctaLabel}
+                </AppText>
+              ) : null}
+            </Pressable>
+          ))}
+        </>
+      ) : next ? (
+        <View style={{ gap: 6 }}>
+          <AppText size={12} muted>
+            {t.checklistNextStep}
+          </AppText>
+          <Pressable onPress={() => router.push(next.href as Href)} style={{ height: 36, borderRadius: 6, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
+            <AppText size={14} weight="semibold" color={colors.primaryForeground}>
+              {next.ctaLabel}
+            </AppText>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
 /** /admin for sellers — onboarding checklist + analytics overview (site SellerOverviewContent). */
 export default function SellerOverviewScreen() {
   const { colors } = useAppTheme()
@@ -94,38 +155,8 @@ export default function SellerOverviewScreen() {
 
   return (
     <SellerShell refreshing={overview.isRefetching} onRefresh={() => { void overview.refetch(); void checklist.refetch() }}>
-      <PageTitle title={t.navOverview} />
       <View style={{ gap: 16 }}>
-        {completeness ? (
-          <View style={{ borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: 16, gap: 12 }}>
-            <AppText size={16} weight="semibold">
-              {t.checklistTitle}
-            </AppText>
-            <AppText size={12} muted>
-              {t.checklistSubtitle}
-            </AppText>
-            <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.muted, overflow: "hidden" }}>
-              <View style={{ width: `${completeness.percent}%`, height: "100%", backgroundColor: colors.primary }} />
-            </View>
-            <AppText size={12} muted>
-              {t.checklistProgress(completeness.requiredCompleted, completeness.requiredTotal)}
-            </AppText>
-            {completeness.items.map((item) => (
-              <Pressable key={item.id} disabled={item.completed} onPress={() => router.push(item.href as Href)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                {item.completed ? <CheckCircle2 size={18} color={colors.primary} /> : <Circle size={18} color={colors.mutedForeground} />}
-                <AppText size={14} style={{ flex: 1, textDecorationLine: item.completed ? "line-through" : "none" }} muted={item.completed}>
-                  {item.label}
-                  {item.optional ? ` · ${t.optional}` : ""}
-                </AppText>
-                {!item.completed ? (
-                  <AppText size={12} weight="medium" color={colors.primary}>
-                    {item.ctaLabel}
-                  </AppText>
-                ) : null}
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
+        {completeness ? <Checklist completeness={completeness} /> : null}
 
         {overview.isLoading ? (
           <AppText size={14} muted>
@@ -156,10 +187,11 @@ export default function SellerOverviewScreen() {
                   const allowed = data.access.allowed_periods.includes(p)
                   const active = period === p
                   return (
-                    <Pressable key={p} disabled={!allowed} onPress={() => setPeriod(p)} style={{ height: 30, paddingHorizontal: 10, borderRadius: 6, justifyContent: "center", borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : "transparent", opacity: allowed ? 1 : 0.4 }}>
-                      <AppText size={12} weight="medium" color={active ? colors.primaryForeground : colors.foreground}>
+                    <Pressable key={p} disabled={!allowed} onPress={() => setPeriod(p)} style={{ height: 32, paddingHorizontal: 12, borderRadius: 6, flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : "transparent", opacity: allowed ? 1 : 0.5 }}>
+                      <AppText size={14} weight="medium" color={active ? colors.primaryForeground : colors.foreground}>
                         {PERIOD_LABEL[p]()}
                       </AppText>
+                      {!allowed ? <Lock size={13} color={colors.mutedForeground} /> : null}
                     </Pressable>
                   )
                 })}

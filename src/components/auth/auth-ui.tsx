@@ -141,10 +141,10 @@ export function AuthPrimaryButton({ label, onPress, disabled }: { label: string;
   )
 }
 
-export function AuthLink({ label, href, onPress }: { label: string; href?: string; onPress?: () => void }) {
+export function AuthLink({ label, href, onPress, size = 16 }: { label: string; href?: string; onPress?: () => void; size?: number }) {
   const { colors } = useAppTheme()
   return (
-    <AppText size={16} weight="semibold" color={colors.authLink} onPress={onPress ?? (() => href && router.push(href as Href))}>
+    <AppText size={size} weight="semibold" color={colors.authLink} onPress={onPress ?? (() => href && router.push(href as Href))}>
       {label}
     </AppText>
   )
