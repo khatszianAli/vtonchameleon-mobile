@@ -26,6 +26,20 @@ export async function pickImage(source: "camera" | "library", options?: { allows
   return { uri: asset.uri, name, type: asset.mimeType || guessMimeType(name) }
 }
 
+/** Pick a video from the gallery (seller product media). */
+export async function pickVideo(): Promise<UploadFile | null> {
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
+  if (!permission.granted) {
+    notifyUserMessage(t.appPermissionDenied)
+    return null
+  }
+  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["videos"], quality: 1 })
+  if (result.canceled || !result.assets?.[0]) return null
+  const asset = result.assets[0]
+  const name = asset.fileName || `video-${Date.now()}.mp4`
+  return { uri: asset.uri, name, type: asset.mimeType || guessMimeType(name, "video/mp4") }
+}
+
 /** SelfieUploadDialog — "Загрузите своё фото" with camera / gallery actions. */
 export function SelfieUploadDialog({ open, onClose, onUploaded }: { open: boolean; onClose: () => void; onUploaded?: () => void }) {
   const colors = useColors()

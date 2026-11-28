@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pre
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { CounterpartyAvatar, MessageBubble, ProductBanner } from "@/components/chat/chat-ui"
+import { VoiceRecordButton } from "@/components/chat/voice"
 import { FONT_FAMILY, AppText } from "@/components/ui/text"
 import { Dialog, FieldLabel, OptionList } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -346,6 +347,7 @@ export default function ChatRoomScreen() {
           <Pressable accessibilityLabel={t.photo} disabled={blocked} onPress={() => void attach()} style={{ width: 32, height: 40, alignItems: "center", justifyContent: "center", opacity: blocked ? 0.4 : 1 }}>
             <ImagePlus size={20} color={colors.mutedForeground} />
           </Pressable>
+          <VoiceRecordButton disabled={blocked} onRecorded={(file) => void send({ file, messageType: "audio", replyToId: replyTo?.id })} />
           <TextInput
             value={text}
             onChangeText={setText}

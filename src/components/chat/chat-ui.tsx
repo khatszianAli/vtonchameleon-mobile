@@ -3,6 +3,7 @@ import { router } from "expo-router"
 import { ChevronRight, MessageCircle, Play, Store } from "lucide-react-native"
 import { Pressable, View } from "react-native"
 
+import { VoiceMessagePlayer } from "@/components/chat/voice"
 import { AppText } from "@/components/ui/text"
 import { resolveAssetUrl } from "@/lib/api/http"
 import { formatProductPrice } from "@/lib/currency"
@@ -206,6 +207,20 @@ export function MessageBubble({ message, onLongPress }: { message: ChatMessage; 
           {time}
           {receipt}
         </AppText>
+        {reactionsRow}
+      </Pressable>
+    )
+  }
+  if (message.message_type === "audio" && media) {
+    return (
+      <Pressable onLongPress={onLongPress} style={align}>
+        <View style={{ borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: own ? "#0891b2" : colors.card, borderWidth: own ? 0 : 1, borderColor: colors.border }}>
+          <VoiceMessagePlayer uri={media} own={own} />
+          <AppText size={10} color={own ? "rgba(255,255,255,0.7)" : colors.mutedForeground} style={{ marginTop: 4 }}>
+            {time}
+            {receipt}
+          </AppText>
+        </View>
         {reactionsRow}
       </Pressable>
     )

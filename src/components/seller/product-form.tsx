@@ -1,6 +1,6 @@
 import { Image } from "expo-image"
 import { router } from "expo-router"
-import { Camera, ImagePlus, Plus, Trash2, X } from "lucide-react-native"
+import { Camera, Film, ImagePlus, Plus, Trash2, X } from "lucide-react-native"
 import { useState } from "react"
 import { Pressable, Switch, View } from "react-native"
 
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { FieldLabel } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
-import { pickImage } from "@/components/vton/selfie-picker"
+import { pickImage, pickVideo } from "@/components/vton/selfie-picker"
 import { useCity } from "@/context/city-provider"
 import { resolveAssetUrl } from "@/lib/api/http"
 import type { ProductRecord } from "@/lib/api/products"
@@ -34,6 +34,7 @@ interface ColorBlock {
   existing: string[]
   tryOnFile: UploadFile | null
   galleryFiles: UploadFile[]
+  videoFiles: UploadFile[]
 }
 
 function Chips<T extends string | number>({ value, options, onChange, multi }: { value: T | T[]; options: { value: T; label: string }[]; onChange: (v: T) => void; multi?: boolean }) {
@@ -56,7 +57,7 @@ function Chips<T extends string | number>({ value, options, onChange, multi }: {
 
 /**
  * Product create/edit form (site ProductFormDialog). Supports photos per colour
- * (try-on photo + gallery). Video upload is website-only for now.
+ * (try-on photo + gallery photos and videos; video covers are generated server-side).
  */
 export function ProductForm({ product, onSubmit, submitting }: { product?: ProductRecord | null; onSubmit: (form: FormData) => Promise<void>; submitting: boolean }) {
   const { colors } = useAppTheme()
@@ -79,8 +80,8 @@ export function ProductForm({ product, onSubmit, submitting }: { product?: Produ
   const [tags, setTags] = useState((product?.tags ?? []).map((tag) => tag.name).join(", "))
   const [blocks, setBlocks] = useState<ColorBlock[]>(() => {
     const entries = Object.entries(product?.images ?? {})
-    if (entries.length === 0) return [{ key: "c0", colorName: "", existing: [], tryOnFile: null, galleryFiles: [] }]
-    return entries.map(([colorName, urls], i) => ({ key: `c${i}`, colorName: colorName === DEFAULT_COLOR_KEY ? "" : colorName, existing: urls, tryOnFile: null, galleryFiles: [] }))
+    if (entries.length === 0) return [{ key: "c0", colorName: "", existing: [], tryOnFile: null, galleryFiles: [], videoFiles: [] }]
+    return entries.map(([colorName, urls], i) => ({ key: `c${i}`, colorName: colorName === DEFAULT_COLOR_KEY ? "" : colorName, existing: urls, tryOnFile: null, galleryFiles: [], videoFiles: [] }))
   })
   const [error, setError] = useState<string | null>(null)
 
@@ -114,6 +115,11 @@ export function ProductForm({ product, onSubmit, submitting }: { product?: Produ
       for (const file of block.galleryFiles) {
         await appendUpload(form, "image_files", file)
         form.append("image_files_color", color)
+      }
+      for (const [i, file] of block.videoFiles.entries()) {
+        await appendUpload(form, "video_files", file)
+        form.append("video_files_color", color)
+        form.append("video_bundle_ids", `${block.key}-v${i}`)
       }
     }
     form.append("images_by_color", JSON.stringify(jsonMap))
@@ -204,14 +210,20 @@ export function ProductForm({ product, onSubmit, submitting }: { product?: Produ
             {block.galleryFiles.map((f) => (
               <Image key={f.uri} source={{ uri: f.uri }} style={{ width: 72, height: 90, borderRadius: 6 }} contentFit="cover" />
             ))}
+            {block.videoFiles.map((f) => (
+              <View key={f.uri} style={{ width: 72, height: 90, borderRadius: 6, backgroundColor: "#18181b", alignItems: "center", justifyContent: "center" }}>
+                <Film size={20} color="#fff" />
+              </View>
+            ))}
           </View>
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
             <Button size="sm" variant="outline" label={t.tryOnPhoto} leftIcon={<Camera size={14} color={colors.foreground} />} onPress={async () => { const f = await pickImage("library"); if (f) update(block.key, { tryOnFile: f }) }} />
             <Button size="sm" variant="outline" label={t.addGalleryPhoto} leftIcon={<ImagePlus size={14} color={colors.foreground} />} onPress={async () => { const f = await pickImage("library"); if (f) update(block.key, { galleryFiles: [...block.galleryFiles, f] }) }} />
+            <Button size="sm" variant="outline" label={t.addGalleryVideo} leftIcon={<Film size={14} color={colors.foreground} />} onPress={async () => { const f = await pickVideo(); if (f) update(block.key, { videoFiles: [...block.videoFiles, f] }) }} />
           </View>
         </View>
       ))}
-      <Button variant="ghost" label={t.addColorBlock} leftIcon={<Plus size={14} color={colors.foreground} />} onPress={() => setBlocks((prev) => [...prev, { key: `c${Date.now()}`, colorName: "", existing: [], tryOnFile: null, galleryFiles: [] }])} />
+      <Button variant="ghost" label={t.addColorBlock} leftIcon={<Plus size={14} color={colors.foreground} />} onPress={() => setBlocks((prev) => [...prev, { key: `c${Date.now()}`, colorName: "", existing: [], tryOnFile: null, galleryFiles: [], videoFiles: [] }])} />
 
       {row(t.productAvailabilityByCity, <Chips multi value={cityIds} options={cities.map((c) => ({ value: c.id, label: displayCityName(c.name) }))} onChange={(id) => setCityIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))} />)}
       {row(t.productTags, <Input value={tags} onChangeText={setTags} placeholder="streetwear, oversize" autoCapitalize="none" />)}
