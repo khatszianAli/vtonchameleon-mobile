@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pre
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { CounterpartyAvatar, MessageBubble, ProductBanner } from "@/components/chat/chat-ui"
+import { ChatClothingWallpaper } from "@/components/chat/chat-wallpaper"
 import { VoiceRecordButton } from "@/components/chat/voice"
 import { FONT_FAMILY, AppText } from "@/components/ui/text"
 import { Dialog, FieldLabel, OptionList } from "@/components/ui/dialog"
@@ -271,6 +272,8 @@ export default function ChatRoomScreen() {
         {conversationProduct && conversationProduct.id > 0 ? <ProductBanner product={conversationProduct} /> : null}
       </View>
 
+      <View style={{ flex: 1 }}>
+      <ChatClothingWallpaper />
       {history.isLoading ? (
         <ActivityIndicator style={{ marginTop: 32 }} color={colors.primary} />
       ) : (
@@ -293,12 +296,14 @@ export default function ChatRoomScreen() {
             return (
               <View>
                 {showDivider ? (
-                  <View style={{ alignItems: "center", marginBottom: 12 }}>
-                    <View style={{ borderRadius: 999, backgroundColor: isDark ? "rgba(39,39,42,0.8)" : "rgba(240,238,235,0.9)", paddingHorizontal: 12, paddingVertical: 4 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                    <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+                    <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 999, backgroundColor: isDark ? "rgba(39,39,42,0.8)" : "rgba(240,238,235,0.9)", paddingHorizontal: 12, paddingVertical: 4 }}>
                       <AppText size={11} weight="medium" muted>
                         {formatChatDayDivider(item.created_at)}
                       </AppText>
                     </View>
+                    <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
                   </View>
                 ) : null}
                 <MessageBubble message={item} onLongPress={() => !item.is_deleted && setActionsFor(item)} />
@@ -307,6 +312,7 @@ export default function ChatRoomScreen() {
           }}
         />
       )}
+      </View>
 
       <View style={{ borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(insets.bottom + 8, 16), gap: 8 }}>
         {staged ? (
@@ -355,7 +361,7 @@ export default function ChatRoomScreen() {
             multiline
             placeholder={blocked ? t.messagingDisabled : editing ? t.editingMessagePlaceholder : staged ? productDraftGreeting() : t.writeMessage}
             placeholderTextColor={blocked ? "rgba(223,32,46,0.7)" : colors.mutedForeground}
-            style={{ flex: 1, maxHeight: 120, minHeight: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, fontSize: 14, fontFamily: FONT_FAMILY.normal, color: colors.foreground }}
+            style={{ flex: 1, maxHeight: 120, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, fontSize: 14, fontFamily: FONT_FAMILY.normal, color: colors.foreground }}
           />
           <Pressable
             accessibilityLabel={t.send}
