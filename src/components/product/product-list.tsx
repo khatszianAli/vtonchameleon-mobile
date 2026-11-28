@@ -27,6 +27,7 @@ export function ProductList({
   onNotInterested,
   onWishlistChange,
   defaultWishlisted,
+  horizontalPadding = PAGE_PADDING,
 }: {
   products: Product[]
   header?: ReactElement | null
@@ -44,17 +45,18 @@ export function ProductList({
   onNotInterested?: (id: number) => void
   onWishlistChange?: (id: number, wishlisted: boolean) => void
   defaultWishlisted?: boolean
+  horizontalPadding?: number
 }) {
   const colors = useColors()
   const { width } = useWindowDimensions()
-  const cardWidth = (width - PAGE_PADDING * 2 - GAP) / 2
+  const cardWidth = (width - horizontalPadding * 2 - GAP) / 2
   const first = products[0]?.id
   return (
     <FlatList
       data={products}
       keyExtractor={(p) => String(p.id)}
       numColumns={2}
-      columnWrapperStyle={{ gap: GAP, paddingHorizontal: PAGE_PADDING }}
+      columnWrapperStyle={{ gap: GAP, paddingHorizontal: horizontalPadding }}
       contentContainerStyle={{ gap: GAP }}
       onEndReachedThreshold={0.6}
       onEndReached={() => hasMore && onEndReached?.()}
