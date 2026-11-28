@@ -169,9 +169,10 @@ export function ProductGrid({
   showNotInterested,
   onNotInterested,
   columns = 2,
-}: Omit<ProductGridItemProps, "product" | "firstCatalogProductId" | "width"> & { products: Product[]; columns?: number }) {
+  horizontalPadding = 16,
+}: Omit<ProductGridItemProps, "product" | "firstCatalogProductId" | "width"> & { products: Product[]; columns?: number; horizontalPadding?: number }) {
   const { width } = useWindowDimensions()
-  const cardWidth = (Math.min(width, 640) - PAGE_PADDING * 2 - GRID_GAP * (columns - 1)) / columns
+  const cardWidth = (Math.min(width, 640) - horizontalPadding * 2 - GRID_GAP * (columns - 1)) / columns
   const first = products[0]?.id
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP }}>
