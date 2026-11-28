@@ -116,7 +116,7 @@ function ShopTab() {
         </View>
       ) : null}
       {completeness ? (
-        <SectionCard title={t.storeHubCompletenessTitle} description={t.storeHubCompletenessDesc}>
+        <SectionCard title={t.storeHubCompletenessTitle} description={t.storeHubCompletenessDesc(completeness.requiredCompleted, completeness.requiredTotal)}>
           <AppText size={14} weight="semibold" color={colors.cyan700}>
             {completeness.percent}%
           </AppText>
