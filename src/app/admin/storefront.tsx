@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { router } from "expo-router"
-import { Check } from "lucide-react-native"
+import { Check, Lock } from "lucide-react-native"
 import { useState } from "react"
 import { Pressable, View } from "react-native"
 
-import { PageTitle } from "@/components/layout/dashboard-screen"
 import { SectionCard } from "@/components/profile/profile-sections"
 import { SellerShell } from "@/components/seller/seller-shell"
 import { BottomSheet } from "@/components/ui/bottom-sheet"
@@ -140,7 +139,9 @@ export default function SellerStorefrontScreen() {
   const data = summary.data
   return (
     <SellerShell refreshing={summary.isRefetching} onRefresh={() => void summary.refetch()}>
-      <PageTitle title={t.navStorefrontSlots} subtitle={t.sellerStorefrontDesc} />
+      <AppText size={14} muted style={{ marginBottom: 16 }}>
+        {t.sellerStorefrontDesc}
+      </AppText>
       {summary.isLoading ? <AppText size={14} muted>{t.loading}</AppText> : null}
       {summary.error ? <AppText size={14} color={colors.destructive}>{formatUserFacingApiError(summary.error, t.sellerCollectionLoadError)}</AppText> : null}
       {data ? (
@@ -156,9 +157,12 @@ export default function SellerStorefrontScreen() {
                   {t.sellerCollectionDurationDays(slot.show_duration_days)} · {t.sellerCollectionMaxProducts(slot.max_products)} · {t.sellerCollectionMonthlyQuota(slot.monthly_bookings_remaining, slot.monthly_bookings_limit)}
                 </AppText>
                 {!slot.available ? (
-                  <AppText size={13} muted>
-                    {t.appSlotUnavailable}
-                  </AppText>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <Lock size={14} color={colors.mutedForeground} />
+                    <AppText size={13} muted>
+                      {t.appSlotUnavailable}
+                    </AppText>
+                  </View>
                 ) : !slot.can_request_more ? (
                   <AppText size={13} muted>
                     {t.sellerCollectionSlotFull}

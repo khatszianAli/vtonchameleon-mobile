@@ -61,7 +61,7 @@ export default function BecomeSellerScreen() {
           ))}
         </View>
         <View style={{ marginTop: 32, gap: 12 }}>
-          <Button size="lg" fullWidth label={onboarding.isLoading ? t.loading : label} disabled={onboarding.isLoading} onPress={onPrimary} rightIcon={isAuthenticated && !isVendor ? <ExternalLink size={14} color={colors.primaryForeground} /> : undefined} />
+          <Button variant="auth" size="lg" fullWidth label={onboarding.isLoading ? t.loading : label} disabled={onboarding.isLoading} onPress={onPrimary} rightIcon={isAuthenticated && !isVendor ? <ExternalLink size={14} color={colors.primaryForeground} /> : undefined} />
         </View>
         {isVendor && onboarding.data?.required === false ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16 }}>

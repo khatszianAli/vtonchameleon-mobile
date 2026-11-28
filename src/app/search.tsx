@@ -18,6 +18,7 @@ import { useSearchIntentLogger } from "@/hooks/use-search-intent-logger"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
 import { fetchProducts, mapProductRecordToCatalog } from "@/lib/api/products"
 import { visualSearchByImage } from "@/lib/api/search"
+import { displayCityName } from "@/lib/i18n/city-display"
 import { t } from "@/lib/i18n/strings"
 import { parseSearchQuery } from "@/lib/search-query"
 import {
@@ -228,7 +229,7 @@ export default function SearchScreen() {
         ) : null}
         <AppText size={14} color={isDark ? "#a1a1aa" : "#71717a"} style={{ marginTop: 4 }}>
           {loading ? t.loading : t.searchResultCount(products.length)}
-          {selectedCity ? ` · ${selectedCity.name}` : ""}
+          {selectedCity ? ` · ${displayCityName(selectedCity.name)}` : ""}
         </AppText>
 
         <View style={{ marginTop: 16 }}>

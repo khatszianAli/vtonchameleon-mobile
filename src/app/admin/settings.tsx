@@ -21,6 +21,7 @@ import { fetchSellerSettings, patchSellerSettings, uploadSellerAvatar } from "@/
 import { fetchManageProducts } from "@/lib/api/products"
 import { buildSellerProfileCompleteness } from "@/lib/seller-profile-completeness"
 import { updateProfile } from "@/lib/api/users"
+import { displayCityName } from "@/lib/i18n/city-display"
 import { t } from "@/lib/i18n/strings"
 import { notifyAdminError, notifyError, notifySuccess } from "@/lib/notifications"
 import { CONTACT_PLATFORM_OPTIONS, defaultLabelForPlatform, mapApiContactLinks, newContactLink, resolveSellerContactLinks, type SellerContactLink } from "@/lib/seller-contact-platforms"
@@ -62,7 +63,7 @@ function ShopTab() {
       })
       await settings.refetch()
       await refreshUser()
-      const names = cities.filter((c) => cityIds.includes(c.id)).map((c) => c.name).join(", ") || t.yourSelectedCities
+      const names = cities.filter((c) => cityIds.includes(c.id)).map((c) => displayCityName(c.name)).join(", ") || t.yourSelectedCities
       notifySuccess(t.settingsUpdatedCities(names))
     } catch (err) {
       notifyError(err, t.couldNotSaveSettings)
@@ -182,7 +183,7 @@ function ShopTab() {
             return (
               <Pressable key={c.id} onPress={() => setCityIds((prev) => (active ? prev.filter((x) => x !== c.id) : [...prev, c.id]))} style={{ height: 32, paddingHorizontal: 12, borderRadius: 6, justifyContent: "center", borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : "transparent" }}>
                 <AppText size={13} color={active ? colors.primaryForeground : colors.foreground}>
-                  {c.name}
+                  {displayCityName(c.name)}
                 </AppText>
               </Pressable>
             )

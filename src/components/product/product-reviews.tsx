@@ -1,5 +1,5 @@
 import { router } from "expo-router"
-import { Heart, Pencil, Star, Trash2 } from "lucide-react-native"
+import { Heart, Pencil, Sparkles, Star, Trash2 } from "lucide-react-native"
 import { useEffect, useState } from "react"
 import { Alert, Pressable, View } from "react-native"
 
@@ -84,16 +84,19 @@ export function ProductReviewForm({ productId, seed, onSaved }: { productId: num
   const next = productReviewsPath(productId)
   if (!isAuthenticated) {
     return (
-      <View style={{ borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, padding: 20, gap: 8 }}>
+      <View style={{ borderRadius: 12, borderWidth: 1, borderColor: isDark ? "#164e63" : "rgba(6,182,212,0.3)", backgroundColor: isDark ? "rgba(24,24,27,0.6)" : "rgba(6,182,212,0.06)", padding: 20, flexDirection: "row", gap: 12 }}>
+        <Sparkles size={20} color={isDark ? "#22d3ee" : "#0e7490"} style={{ marginTop: 2 }} />
+        <View style={{ flex: 1, gap: 4 }}>
         <AppText size={14} weight="semibold">
           {t.signInToReview}
         </AppText>
         <AppText size={12} muted>
           {t.reviewsRequireAccount}
         </AppText>
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-          <Button size="sm" label={t.signIn} onPress={() => router.push({ pathname: "/login", params: { next } })} />
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
+          <Button size="sm" variant="auth" label={t.signIn} onPress={() => router.push({ pathname: "/login", params: { next } })} />
           <Button size="sm" variant="outline" label={t.createAccount} onPress={() => router.push({ pathname: "/register", params: { next } })} />
+        </View>
         </View>
       </View>
     )

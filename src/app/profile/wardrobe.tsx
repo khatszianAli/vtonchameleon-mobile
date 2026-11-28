@@ -97,7 +97,7 @@ export default function WardrobeScreen() {
           <AppText size={14} muted align="center" style={{ marginTop: 8 }}>
             {t.generateLookHint}
           </AppText>
-          <Button style={{ marginTop: 16 }} label={t.openDressingRoom} onPress={() => router.push("/dressing-room")} />
+          <Button variant="auth" style={{ marginTop: 16 }} label={t.openDressingRoom} onPress={() => router.push("/dressing-room")} />
         </View>
       ) : null}
       <View style={{ flexDirection: "row", gap: 16 }}>

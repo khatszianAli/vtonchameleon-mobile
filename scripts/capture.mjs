@@ -37,6 +37,16 @@ await context.addInitScript((value) => {
     document.cookie = `vton_selected_city=${encodeURIComponent(value)}; path=/`
   } catch {}
 }, city)
+// Optional preset localStorage (e.g. LS='{"theme":"dark","vton_translate_lang":"en"}') — same keys on site and app.
+if (process.env.LS) {
+  await context.addInitScript((raw) => {
+    try {
+      const values = JSON.parse(raw)
+      for (const [k, v] of Object.entries(values)) localStorage.setItem(k, String(v))
+      if (values.vton_translate_lang) document.cookie = `googtrans=/ru/${values.vton_translate_lang}; path=/`
+    } catch {}
+  }, process.env.LS)
+}
 await context.route(/images\.unsplash\.com|images\.pexels\.com/, async (route) => {
   if (!clothFiles.length) return route.abort()
   const file = clothFiles[hash(route.request().url()) % clothFiles.length]

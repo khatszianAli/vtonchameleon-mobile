@@ -25,6 +25,9 @@ export default function ModeratorHomeScreen() {
         {tile("/moderator/reports", t.navReports, Flag)}
         {tile("/moderator/users", t.navUsers, Users)}
         {tile("/moderator/bug-reports", t.navBugReports, Bug)}
+        <AppText size={14} muted style={{ marginTop: 8 }}>
+          {t.moderatorLimitedModerationHint}
+        </AppText>
       </View>
     </StaffShell>
   )

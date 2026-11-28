@@ -1,3 +1,5 @@
+import { getUiLocale } from "@/lib/i18n/locale"
+
 /**
  * Russian display names for marketplace cities.
  * API may return localized or Latin names; normalize known cities for UI.
@@ -21,10 +23,23 @@ const CITY_DISPLAY_RU: Record<string, string> = {
   talas: "Талас",
 }
 
+/** English names (the website gets these from Google Translate; the app has real EN copy). */
+const CITY_DISPLAY_EN: Record<string, string> = {
+  Бишкек: "Bishkek",
+  Ош: "Osh",
+  "Джалал-Абад": "Jalal-Abad",
+  Каракол: "Karakol",
+  "Кара-Балта": "Kara-Balta",
+  Нарын: "Naryn",
+  Токмок: "Tokmok",
+  Талас: "Talas",
+}
+
 export function displayCityName(name: string | null | undefined): string {
   if (!name?.trim()) return ""
   const normalized = name.trim().toLowerCase()
-  return CITY_DISPLAY_RU[normalized] ?? name.trim()
+  const ru = CITY_DISPLAY_RU[normalized] ?? name.trim()
+  return getUiLocale() === "en" ? (CITY_DISPLAY_EN[ru] ?? ru) : ru
 }
 
 export function localizeCity<T extends { name: string; slug?: string }>(city: T): T {

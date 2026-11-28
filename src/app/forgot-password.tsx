@@ -33,7 +33,7 @@ export default function ForgotPasswordScreen() {
         <AuthField label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" />
         {message ? <AuthNotice tone="success">{message}</AuthNotice> : null}
         {error ? <AuthNotice tone="error">{error}</AuthNotice> : null}
-        <AuthPrimaryButton label={loading ? t.sendingPasswordResetLink : t.sendPasswordResetLink} disabled={loading || !email} onPress={() => void submit()} />
+        <AuthPrimaryButton label={loading ? t.sendingPasswordResetLink : t.sendPasswordResetLink} disabled={loading} onPress={() => void submit()} />
       </View>
       <View style={{ marginTop: 24, alignItems: "center" }}>
         <AuthLink label={t.backToSignIn} href="/login" />

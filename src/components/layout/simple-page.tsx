@@ -39,7 +39,7 @@ export function FeedbackPage({ title, subtitle, signInHint, signInLabel, next, f
                   {signInHint}
                 </AppText>
                 <View style={{ flexDirection: "row" }}>
-                  <Button label={signInLabel} onPress={() => router.push({ pathname: "/login", params: { next } })} />
+                  <Button variant="auth" label={signInLabel} onPress={() => router.push({ pathname: "/login", params: { next } })} />
                 </View>
               </>
             )}

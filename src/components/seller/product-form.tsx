@@ -12,6 +12,7 @@ import { pickImage } from "@/components/vton/selfie-picker"
 import { useCity } from "@/context/city-provider"
 import { resolveAssetUrl } from "@/lib/api/http"
 import type { ProductRecord } from "@/lib/api/products"
+import { displayCityName } from "@/lib/i18n/city-display"
 import { t } from "@/lib/i18n/strings"
 import { displayCategoryLabel } from "@/lib/i18n/category-display"
 import { VTON_SHOP_CATEGORIES } from "@/lib/navigation/shop-categories"
@@ -212,7 +213,7 @@ export function ProductForm({ product, onSubmit, submitting }: { product?: Produ
       ))}
       <Button variant="ghost" label={t.addColorBlock} leftIcon={<Plus size={14} color={colors.foreground} />} onPress={() => setBlocks((prev) => [...prev, { key: `c${Date.now()}`, colorName: "", existing: [], tryOnFile: null, galleryFiles: [] }])} />
 
-      {row(t.productAvailabilityByCity, <Chips multi value={cityIds} options={cities.map((c) => ({ value: c.id, label: c.name }))} onChange={(id) => setCityIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))} />)}
+      {row(t.productAvailabilityByCity, <Chips multi value={cityIds} options={cities.map((c) => ({ value: c.id, label: displayCityName(c.name) }))} onChange={(id) => setCityIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))} />)}
       {row(t.productTags, <Input value={tags} onChangeText={setTags} placeholder="streetwear, oversize" autoCapitalize="none" />)}
 
       {error ? <AppText size={14} color={colors.destructive}>{error}</AppText> : null}

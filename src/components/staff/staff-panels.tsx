@@ -175,6 +175,9 @@ export function UsersPanel({ limitedMode }: { limitedMode: boolean }) {
   }
   return (
     <View>
+      <AppText size={14} muted style={{ marginBottom: 12 }}>
+        {t.usersModerationDesc ?? ""}
+      </AppText>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 }}>
         <Search size={16} color={colors.mutedForeground} />
         <Input style={{ flex: 1 }} value={search} onChangeText={setSearch} placeholder={t.email} autoCapitalize="none" />

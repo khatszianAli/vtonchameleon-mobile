@@ -68,6 +68,13 @@ export default function ProductReviewsScreen() {
                   All reviews
                 </AppText>
                 <View style={{ gap: 12 }}>
+                  {items.length === 0 ? (
+                    <View style={{ borderRadius: 12, borderWidth: 1, borderColor: isDark ? "#27272a" : "#e4e4e7", backgroundColor: isDark ? "#16161A" : "#ffffff", paddingHorizontal: 16, paddingVertical: 24 }}>
+                      <AppText size={14} muted align="center">
+                        {t.noReviewsYet}
+                      </AppText>
+                    </View>
+                  ) : null}
                   {items.map((review) => (
                     <ReviewCard key={review.id} productId={productId} review={review} onChanged={async (resync) => { await refresh({ silent: true, syncForm: resync ?? false }) }} />
                   ))}
