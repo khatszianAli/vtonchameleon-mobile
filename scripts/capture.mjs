@@ -43,6 +43,17 @@ await context.route(/images\.unsplash\.com|images\.pexels\.com/, async (route) =
   await route.fulfill({ path: path.join(clothDir, file), contentType: "image/jpeg" })
 })
 const page = await context.newPage()
+if (process.env.LOGIN_EMAIL) {
+  // Sign in through the UI (works for the website and the app's web build).
+  await page.goto(baseUrl + "/login", { waitUntil: "networkidle", timeout: 45000 }).catch(() => {})
+  await page.waitForTimeout(2000)
+  const inputs = page.locator("input:visible")
+  await inputs.nth(0).fill(process.env.LOGIN_EMAIL)
+  await inputs.nth(1).fill(process.env.LOGIN_PASSWORD || "")
+  await page.getByText(/^(Войти|Sign in)$/).last().click()
+  await page.waitForTimeout(4000)
+  console.log("logged in, now at", page.url())
+}
 for (const route of routes) {
   const name = route === "/" ? "home" : route.replace(/^\//, "").replace(/[/?=&]/g, "_")
   try {

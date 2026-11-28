@@ -55,7 +55,7 @@ export function Chip({
           borderRadius: 999,
           borderWidth: 1,
           borderColor: active ? colors.primary : soft ? "rgba(8,145,178,0.3)" : colors.border,
-          backgroundColor: active ? colors.primary : soft ? colors.cyan50 : colors.card,
+          backgroundColor: active ? colors.primary : soft ? "rgba(8,145,178,0.05)" : colors.card,
           opacity: pressed ? 0.85 : 1,
         },
         style,
