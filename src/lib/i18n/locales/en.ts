@@ -1678,6 +1678,12 @@ export const en = {
   replyPlaceholder: "Reply…",
   commentOnReview: "Comment on this review…",
   addComment: "Add comment",
+  reviewsPageTitle: "Reviews",
+  reviewsBackToProduct: "Back to product",
+  reviewsBackToProductPage: "Back to product page",
+  reviewsAllHeading: "All reviews",
+  reviewsLoading: "Loading reviews…",
+  reviewsCountLabel: (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`,
   noReviewsYet: "No reviews yet. Be the first to leave a rating above.",
   noWrittenReviewsYet:
     "No written reviews yet. Star-only ratings still count toward the product average.",

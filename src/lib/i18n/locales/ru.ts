@@ -1695,6 +1695,22 @@ export const ru = {
   replyPlaceholder: "Ответ…",
   commentOnReview: "Комментарий к отзыву…",
   addComment: "Добавить комментарий",
+  reviewsPageTitle: "Отзывы",
+  reviewsBackToProduct: "Назад к товару",
+  reviewsBackToProductPage: "Вернуться к товару",
+  reviewsAllHeading: "Все отзывы",
+  reviewsLoading: "Загрузка отзывов…",
+  reviewsCountLabel: (n: number) => {
+    const mod10 = n % 10
+    const mod100 = n % 100
+    const word =
+      mod10 === 1 && mod100 !== 11
+        ? "отзыв"
+        : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+          ? "отзыва"
+          : "отзывов"
+    return `${n} ${word}`
+  },
   noReviewsYet: "Отзывов пока нет. Оставьте первую оценку выше.",
   noWrittenReviewsYet:
     "Письменных отзывов пока нет. Оценки только звёздами учитываются в среднем.",

@@ -130,7 +130,7 @@ export function ProductReviewForm({ productId, seed, onSaved }: { productId: num
       <View style={{ marginTop: 16 }}>
         <StarPicker value={rating} onChange={setRating} disabled={submitting} />
       </View>
-      <Input value={body} onChangeText={setBody} placeholder={t.commentOptional} multiline editable={!submitting} style={{ marginTop: 16, minHeight: 96, textAlignVertical: "top" }} />
+      <Input value={body} onChangeText={setBody} placeholder={t.commentOptional} multiline editable={!submitting} style={{ marginTop: 16, minHeight: 64, textAlignVertical: "top" }} />
       <View style={{ marginTop: 16, flexDirection: "row" }}>
         <Button variant="auth" label={submitting ? t.saving : isUpdate ? t.updateReview : t.publishReview} disabled={submitting} onPress={() => void submit()} />
       </View>
@@ -227,7 +227,7 @@ export function ReviewCard({ productId, review, onChanged }: { productId: number
       {editing ? (
         <View style={{ marginTop: 8, gap: 8 }}>
           <StarPicker value={rating} onChange={setRating} />
-          <Input value={body} onChangeText={setBody} multiline style={{ minHeight: 80, textAlignVertical: "top" }} />
+          <Input value={body} onChangeText={setBody} multiline style={{ minHeight: 64, textAlignVertical: "top" }} />
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Button size="sm" label={t.save} onPress={async () => { try { await updateProductReview(productId, review.id, { rating, body: body.trim() }); setEditing(false); await onChanged(true) } catch (err) { notifyError(err, t.couldNotSaveReview) } }} />
             <Button size="sm" variant="outline" label={t.cancel} onPress={() => setEditing(false)} />

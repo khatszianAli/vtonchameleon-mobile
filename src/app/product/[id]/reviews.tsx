@@ -12,7 +12,7 @@ import { fetchProduct, mapProductRecordToCatalog } from "@/lib/api/products"
 import { t } from "@/lib/i18n/strings"
 import { useAppTheme } from "@/theme/theme-provider"
 
-/** /product/[id]/reviews (site ProductReviewsPageContent — its copy is English on the site too). */
+/** /product/[id]/reviews (site ProductReviewsPageContent). */
 export default function ProductReviewsScreen() {
   const { colors, isDark } = useAppTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -27,11 +27,11 @@ export default function ProductReviewsScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <ArrowLeft size={16} color={isDark ? "#22d3ee" : "#3f3f46"} />
             <AppText size={14} weight="medium" color={isDark ? "#22d3ee" : "#3f3f46"} onPress={() => router.push(`/product/${productId}`)}>
-              Back to product
+              {t.reviewsBackToProduct}
             </AppText>
           </View>
           <AppText size={20} weight="bold">
-            Reviews
+            {t.reviewsPageTitle}
           </AppText>
           <AppText size={14} muted numberOfLines={2} style={{ marginTop: 4 }}>
             {product.data?.name ?? ""}
@@ -44,7 +44,7 @@ export default function ProductReviewsScreen() {
               </AppText>
             </View>
             <AppText size={14} muted>
-              {initialLoading ? "Loading…" : `${count} ${count === 1 ? "review" : "reviews"}`}
+              {initialLoading ? t.loading : t.reviewsCountLabel(count)}
             </AppText>
             {refreshing ? <Loader2 size={16} color="#0e7490" /> : null}
           </View>
@@ -65,7 +65,7 @@ export default function ProductReviewsScreen() {
               <ProductReviewForm productId={productId} seed={formSeed} onSaved={async () => { await refresh({ silent: true, syncForm: true }) }} />
               <View>
                 <AppText size={14} weight="semibold" muted style={{ marginBottom: 16, textTransform: "uppercase", letterSpacing: 0.5 }}>
-                  All reviews
+                  {t.reviewsAllHeading}
                 </AppText>
                 <View style={{ gap: 12 }}>
                   {items.length === 0 ? (
@@ -74,7 +74,11 @@ export default function ProductReviewsScreen() {
                         {t.noReviewsYet}
                       </AppText>
                     </View>
-                  ) : null}
+                  ) : (
+                    <AppText size={12} muted>
+                      {t.mostHelpfulFirst}
+                    </AppText>
+                  )}
                   {items.map((review) => (
                     <ReviewCard key={review.id} productId={productId} review={review} onChanged={async (resync) => { await refresh({ silent: true, syncForm: resync ?? false }) }} />
                   ))}
@@ -83,7 +87,7 @@ export default function ProductReviewsScreen() {
             </>
           )}
           <AppText size={12} weight="medium" color={isDark ? "#22d3ee" : "#0e7490"} align="center" onPress={() => router.push(`/product/${productId}`)}>
-            Back to product page
+            {t.reviewsBackToProductPage}
           </AppText>
         </View>
       </View>
