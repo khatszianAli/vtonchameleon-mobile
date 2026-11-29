@@ -122,7 +122,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
             <AppText size={12} muted>
               {t.menuDescription}
             </AppText>
-            <Pressable onPress={onClose} accessibilityLabel="Close" style={{ position: "absolute", right: 10, top: 10, width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+            <Pressable onPress={onClose} accessibilityLabel={t.close} style={{ position: "absolute", right: 10, top: 10, width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
               <X size={20} color={colors.foreground} />
             </Pressable>
             <View style={{ marginTop: 12 }}>

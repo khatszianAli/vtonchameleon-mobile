@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } fr
 
 import { AppText } from "@/components/ui/text"
 import { useColors } from "@/theme/theme-provider"
+import { t } from "@/lib/i18n/strings"
 
 /** shadcn Dialog equivalent: centered card with title, description, body and footer. */
 export function Dialog({
@@ -48,7 +49,7 @@ export function Dialog({
               {children}
               {footer ? <View style={{ gap: 8 }}>{footer}</View> : null}
             </ScrollView>
-            <Pressable onPress={onClose} accessibilityLabel="Close" style={{ position: "absolute", right: 12, top: 12, padding: 6 }}>
+            <Pressable onPress={onClose} accessibilityLabel={t.close} style={{ position: "absolute", right: 12, top: 12, padding: 6 }}>
               <X size={18} color={colors.mutedForeground} />
             </Pressable>
           </Pressable>

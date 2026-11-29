@@ -28,7 +28,7 @@ export function SizeGuideModal({ open, onClose, product }: { open: boolean; onCl
       {hasSellerBlock ? (
         <View style={{ borderRadius: 12, borderWidth: 1, borderColor: "rgba(8,145,178,0.25)", backgroundColor: "rgba(8,145,178,0.05)", padding: 16, gap: 8 }}>
           <AppText size={14} weight="bold">
-            Measurements for this item from the seller
+            {t.sizeGuideSellerMeasurementsTitle}
           </AppText>
           {hasCustomText ? (
             <View style={{ borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: 12, paddingVertical: 10 }}>

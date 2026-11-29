@@ -85,7 +85,7 @@ export function DashboardScreen({
                   </AppText>
                 ) : null}
               </Pressable>
-              <Pressable onPress={() => setOpen(false)} style={{ padding: 8 }} accessibilityLabel="Close">
+              <Pressable onPress={() => setOpen(false)} style={{ padding: 8 }} accessibilityLabel={t.close}>
                 <X size={20} color={colors.foreground} />
               </Pressable>
             </View>

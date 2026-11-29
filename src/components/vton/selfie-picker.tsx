@@ -59,7 +59,7 @@ export function SelfieUploadDialog({ open, onClose, onUploaded }: { open: boolea
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: "center", padding: 16 }}>
         <Pressable onPress={(e) => e.stopPropagation()} style={{ backgroundColor: colors.background, borderRadius: 12, padding: 24, gap: 16 }}>
-          <Pressable onPress={onClose} style={{ position: "absolute", right: 12, top: 12, padding: 4 }} accessibilityLabel="Close">
+          <Pressable onPress={onClose} style={{ position: "absolute", right: 12, top: 12, padding: 4 }} accessibilityLabel={t.close}>
             <X size={18} color={colors.mutedForeground} />
           </Pressable>
           <View style={{ gap: 6 }}>

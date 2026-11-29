@@ -4,6 +4,7 @@ import { Modal, Pressable, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { AppText } from "@/components/ui/text"
+import { t } from "@/lib/i18n/strings"
 
 export interface TryOnHistoryPreview {
   imageUrl: string
@@ -28,7 +29,7 @@ export function TryOnHistoryLightbox({ preview, onClose }: { preview: TryOnHisto
               </AppText>
             ) : null}
           </View>
-          <Pressable onPress={onClose} accessibilityLabel="Close" style={{ padding: 8 }}>
+          <Pressable onPress={onClose} accessibilityLabel={t.close} style={{ padding: 8 }}>
             <X size={22} color="#fff" />
           </Pressable>
         </View>

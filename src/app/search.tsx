@@ -298,8 +298,8 @@ export default function SearchScreen() {
 
       <BottomSheet open={pickerOpen} onClose={() => setPickerOpen(false)} title={t.searchByImage} description="Take a new photo or choose one from your gallery.">
         <View style={{ gap: 8 }}>
-          <Button variant="outline" label="Take photo" leftIcon={<Camera size={16} color={colors.foreground} />} onPress={() => void pick("camera")} fullWidth />
-          <Button variant="outline" label="Choose from gallery" leftIcon={<ImageIcon size={16} color={colors.foreground} />} onPress={() => void pick("library")} fullWidth />
+          <Button variant="outline" label={t.takePhoto} leftIcon={<Camera size={16} color={colors.foreground} />} onPress={() => void pick("camera")} fullWidth />
+          <Button variant="outline" label={t.chooseFromGallery} leftIcon={<ImageIcon size={16} color={colors.foreground} />} onPress={() => void pick("library")} fullWidth />
           <Button variant="ghost" label={t.cancel} onPress={() => setPickerOpen(false)} fullWidth />
         </View>
       </BottomSheet>
