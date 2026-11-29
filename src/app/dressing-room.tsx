@@ -61,7 +61,7 @@ function ProductCard({ product, selected, demo, onPress, width }: { product: Pro
       style={{ width, borderRadius: 8, borderWidth: 2, borderColor: selected ? colors.primary : colors.border, overflow: "hidden", backgroundColor: colors.background }}
     >
       <View style={{ aspectRatio: 1, backgroundColor: "#ffffff" }}>
-        <Image source={{ uri: productCatalogThumbnail(product) }} style={{ width: "100%", height: "100%" }} contentFit="fill" />
+        <Image source={{ uri: productCatalogThumbnail(product) }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
         {demo ? (
           <View style={{ position: "absolute", left: 6, top: 6, right: 32 }}>
             <DemoTryOnBadge />
