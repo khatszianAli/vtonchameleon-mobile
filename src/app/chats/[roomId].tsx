@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { CounterpartyAvatar, MessageBubble, ProductBanner } from "@/components/chat/chat-ui"
 import { ChatClothingWallpaper } from "@/components/chat/chat-wallpaper"
 import { VoiceRecordButton } from "@/components/chat/voice"
-import { FONT_FAMILY, AppText } from "@/components/ui/text"
+import { AppText, fontStyle } from "@/components/ui/text"
 import { Dialog, FieldLabel, OptionList } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -354,7 +354,7 @@ export default function ChatRoomScreen() {
             multiline
             placeholder={blocked ? t.messagingDisabled : editing ? t.editingMessagePlaceholder : staged ? productDraftGreeting() : t.writeMessage}
             placeholderTextColor={blocked ? "rgba(223,32,46,0.7)" : colors.mutedForeground}
-            style={{ flex: 1, maxHeight: 120, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, fontSize: 14, fontFamily: FONT_FAMILY.normal, color: colors.foreground }}
+            style={{ flex: 1, maxHeight: 120, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, fontSize: 14, ...fontStyle("normal"), color: colors.foreground }}
           />
           <Pressable
             accessibilityLabel={t.send}

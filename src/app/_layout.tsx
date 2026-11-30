@@ -25,6 +25,8 @@ import { AppThemeProvider, useAppTheme } from "@/theme/theme-provider"
 
 void SplashScreen.preventAutoHideAsync()
 
+const FONT_WAIT_MS = 3000
+
 function ThemedStack() {
   const { colors } = useAppTheme()
   return (
@@ -41,12 +43,20 @@ function ThemedStack() {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold })
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } }))
+  // Never block startup on fonts: on a slow connection (Expo Go fetches them from the dev
+  // server) open the app with the system font and let Inter apply once it arrives.
+  const [fontWaitOver, setFontWaitOver] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => setFontWaitOver(true), FONT_WAIT_MS)
+    return () => clearTimeout(id)
+  }, [])
+  const ready = fontsLoaded || Boolean(fontError) || fontWaitOver
 
   useEffect(() => {
-    if (fontsLoaded || fontError) void SplashScreen.hideAsync()
-  }, [fontsLoaded, fontError])
+    if (ready) void SplashScreen.hideAsync()
+  }, [ready])
 
-  if (!fontsLoaded && !fontError) return null
+  if (!ready) return null
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

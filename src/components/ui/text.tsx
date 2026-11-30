@@ -1,3 +1,4 @@
+import { isLoaded } from "expo-font"
 import { Text as RNText, type TextProps, type TextStyle } from "react-native"
 
 import { useColors } from "@/theme/theme-provider"
@@ -10,6 +11,19 @@ export const FONT_FAMILY: Record<Weight, string> = {
   medium: "Inter_500Medium",
   semibold: "Inter_600SemiBold",
   bold: "Inter_700Bold",
+}
+
+const SYSTEM_WEIGHT: Record<Weight, TextStyle["fontWeight"]> = {
+  normal: "400",
+  medium: "500",
+  semibold: "600",
+  bold: "700",
+}
+
+/** Inter once it is loaded; the system font (same weight) while it is still downloading. */
+export function fontStyle(weight: Weight): TextStyle {
+  const family = FONT_FAMILY[weight]
+  return isLoaded(family) ? { fontFamily: family } : { fontWeight: SYSTEM_WEIGHT[weight] }
 }
 
 export interface AppTextProps extends TextProps {
@@ -38,7 +52,7 @@ export function AppText({
       {...rest}
       style={[
         {
-          fontFamily: FONT_FAMILY[weight],
+          ...fontStyle(weight),
           fontSize: size,
           lineHeight: lineHeight ?? Math.round(size * (size >= 24 ? 1.25 : 1.45)),
           color: color ?? (muted ? colors.mutedForeground : colors.foreground),

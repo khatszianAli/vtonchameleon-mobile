@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from "react"
 import { TextInput, type TextInputProps } from "react-native"
 
-import { FONT_FAMILY } from "@/components/ui/text"
+import { fontStyle } from "@/components/ui/text"
 import { useColors } from "@/theme/theme-provider"
 
 /** Mirrors the site's AUTH_INPUT / shadcn Input styles. */
@@ -27,7 +27,7 @@ export function Input({
           paddingHorizontal: 12,
           paddingVertical: 10,
           fontSize: 14,
-          fontFamily: FONT_FAMILY.normal,
+          ...fontStyle("normal"),
           color: colors.foreground,
         },
         style,

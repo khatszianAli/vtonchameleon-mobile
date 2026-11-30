@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { CityPicker } from "@/components/layout/city-picker"
 import { MenuSheet } from "@/components/layout/menu-sheet"
-import { FONT_FAMILY, AppText } from "@/components/ui/text"
+import { AppText, fontStyle } from "@/components/ui/text"
 import { useAuth } from "@/context/auth-provider"
 import { showBuyerShoppingChrome } from "@/lib/navigation/app-nav"
 import { shouldShowCategoryNav } from "@/lib/navigation/category-nav-visibility"
@@ -81,7 +81,7 @@ export function SearchPill({ initialQuery = "" }: { initialQuery?: string }) {
         returnKeyType="search"
         placeholder={t.searchPlaceholder}
         placeholderTextColor={colors.mutedForeground}
-        style={{ flex: 1, fontSize: 15, fontFamily: FONT_FAMILY.normal, color: colors.foreground, height: 44 }}
+        style={{ flex: 1, fontSize: 15, ...fontStyle("normal"), color: colors.foreground, height: 44 }}
       />
       <Pressable accessibilityLabel={t.search} onPress={() => router.push({ pathname: "/search", params: { visual: "1" } })} style={{ padding: 8 }}>
         <Camera size={20} color={colors.mutedForeground} strokeWidth={1.5} />
