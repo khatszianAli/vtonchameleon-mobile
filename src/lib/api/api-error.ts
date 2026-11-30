@@ -1,4 +1,4 @@
-import { parseApiErrorBody } from "@/lib/api/http"
+import { parseApiErrorBody } from "@/lib/api/error-body"
 import { t } from "@/lib/i18n/strings"
 import type { Strings } from "@/lib/i18n/locales/ru"
 
