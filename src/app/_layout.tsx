@@ -6,10 +6,11 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { Stack } from "expo-router"
+import { Stack, type ErrorBoundaryProps } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
 import { useEffect, useState } from "react"
+import { Pressable, Text, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { useReducedMotion } from "react-native-reanimated"
 import { SafeAreaProvider } from "react-native-safe-area-context"
@@ -23,6 +24,7 @@ import { CityProvider } from "@/context/city-provider"
 import { FavoritesProvider } from "@/context/favorites-provider"
 import { LocaleProvider } from "@/context/locale-provider"
 import { VtonProvider } from "@/context/vton-provider"
+import { t } from "@/lib/i18n/strings"
 import { AppThemeProvider, useAppTheme } from "@/theme/theme-provider"
 
 void SplashScreen.preventAutoHideAsync()
@@ -47,6 +49,24 @@ function ThemedStack() {
       <CityPrompt />
       <ToastHost />
     </>
+  )
+}
+
+/**
+ * Safety net: a render error anywhere shows this screen instead of closing the app
+ * (release builds treat an uncaught render error as fatal). No providers here on purpose.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16, backgroundColor: "#f5f4f1" }}>
+      <Text style={{ fontSize: 18, fontWeight: "600", color: "#18181b", textAlign: "center" }}>{t.genericTechnicalError}</Text>
+      <Text style={{ fontSize: 12, color: "#71717a", textAlign: "center" }} numberOfLines={4}>
+        {error.message}
+      </Text>
+      <Pressable onPress={() => void retry()} style={{ height: 44, paddingHorizontal: 24, borderRadius: 8, backgroundColor: "#0891b2", justifyContent: "center" }}>
+        <Text style={{ fontSize: 15, fontWeight: "600", color: "#ffffff" }}>{t.tryAgain}</Text>
+      </Pressable>
+    </View>
   )
 }
 

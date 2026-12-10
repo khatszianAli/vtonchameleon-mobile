@@ -1,4 +1,4 @@
-import { Easing } from "react-native-reanimated"
+import { Easing, cubicBezier } from "react-native-reanimated"
 
 /**
  * Motion tokens — one easing family for the whole app (Emil Kowalski / Expo animation skill).
@@ -8,8 +8,11 @@ export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1) // entering / exiting UI
 export const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1) // moving on screen
 export const EASE_SHEET = Easing.bezier(0.32, 0.72, 0, 1) // iOS sheet curve
 
-/** Same curves for Reanimated CSS transitions / animations (string form). */
-export const CSS_EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)"
+/**
+ * Same curve for Reanimated CSS transitions. On iOS/Android a "cubic-bezier(...)" string is
+ * rejected (only predefined names are allowed) and throws at render — use the helper.
+ */
+export const CSS_EASE_OUT = cubicBezier(0.23, 1, 0.32, 1)
 
 export const DURATION = {
   press: 120, // press feedback
