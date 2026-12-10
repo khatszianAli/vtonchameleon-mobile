@@ -2087,7 +2087,6 @@ export const en = {
     "Moderators can block chat and posting, but cannot ban users or change roles.",
   // ── Mobile app only ──────────────────────────────────────────────
   appPermissionDenied: "Access denied. Allow it in your phone settings.",
-  appLaunchLoading: (n: number) => `Loading fitting room · ${n}%`,
   appTakePhoto: "Take a photo",
   appChooseFromGallery: "Choose from gallery",
   appShare: "Share",
