@@ -3,6 +3,7 @@ import { router } from "expo-router"
 import { useEffect, useState } from "react"
 import { View } from "react-native"
 
+import { ProductGridSkeleton } from "@/components/motion/skeleton"
 import { PageTitle } from "@/components/layout/dashboard-screen"
 import { ProductGrid } from "@/components/product/product-grid"
 import { ProfileShell } from "@/components/profile/profile-shell"
@@ -23,7 +24,7 @@ export default function ProfileWishlistScreen() {
   return (
     <ProfileShell refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
       <PageTitle title={t.wishlist} subtitle={t.savedItemsFromCatalog} />
-      {query.isLoading ? <AppText size={14} muted>{t.loadingWishlist}</AppText> : null}
+      {query.isLoading ? <ProductGridSkeleton rows={2} horizontalPadding={0} /> : null}
       {query.error ? (
         <View style={{ borderRadius: 8, backgroundColor: "#fef2f2", paddingHorizontal: 16, paddingVertical: 12 }}>
           <AppText size={14} color="#b91c1c">

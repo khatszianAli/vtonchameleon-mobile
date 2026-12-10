@@ -2,7 +2,11 @@ import { Image } from "expo-image"
 import { router } from "expo-router"
 import { MoreHorizontal, Play } from "lucide-react-native"
 import { useState } from "react"
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native"
+import Animated from "react-native-reanimated"
+
+import { usePressScale } from "@/components/motion/press-scale"
+import { Skeleton } from "@/components/motion/skeleton"
 
 import {
   ClickableProductRating,
@@ -52,6 +56,8 @@ export function ProductGridItem({
   const { isDark } = useAppTheme()
   const { isAuthenticated } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [imageLoaded, setImageLoaded] = useState(false)
+  const press = usePressScale()
   const showDemoBadge = isDemoTryOnProduct(product.id, firstCatalogProductId)
   const { isWishlisted, loading, toggle } = useWishlistToggle(
     product.id,
@@ -70,21 +76,34 @@ export function ProductGridItem({
   }
 
   return (
-    <View
-      style={{
-        width,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: isDark ? "rgba(39,39,42,0.6)" : "#e4e4e7",
-        backgroundColor: isDark ? "#16161A" : "#ffffff",
-        overflow: "hidden",
-      }}
+    <Animated.View
+      style={[
+        {
+          width,
+          borderRadius: 8,
+          borderWidth: 1,
+          borderColor: isDark ? "rgba(39,39,42,0.6)" : "#e4e4e7",
+          backgroundColor: isDark ? "#16161A" : "#ffffff",
+          overflow: "hidden",
+        },
+        press.style,
+      ]}
     >
       <View style={{ aspectRatio: 1, backgroundColor: "#ffffff" }}>
-        <Pressable onPress={open} style={{ flex: 1 }} accessibilityRole="link" accessibilityLabel={product.name}>
+        <Pressable onPress={open} {...press.handlers} pressRetentionOffset={16} style={{ flex: 1 }} accessibilityRole="link" accessibilityLabel={product.name}>
           {src && !isVideoUrl(src) ? (
-            // Site grid <img> has no object-fit, so the photo is stretched to the square ("fill").
-            <Image source={{ uri: src }} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={150} />
+            <>
+              {/* Placeholder sweeps until the photo arrives, then the photo dissolves in over it. */}
+              {imageLoaded ? null : <Skeleton radius={0} height="100%" style={StyleSheet.absoluteFill} />}
+              <Image
+                source={{ uri: src }}
+                style={{ width: "100%", height: "100%" }}
+                contentFit="cover"
+                transition={{ duration: 250, effect: "cross-dissolve" }}
+                onLoad={() => setImageLoaded(true)}
+                onError={() => setImageLoaded(true)}
+              />
+            </>
           ) : (
             <View style={{ flex: 1, backgroundColor: "#f4f4f5" }} />
           )}
@@ -135,7 +154,7 @@ export function ProductGridItem({
         </View>
       </View>
       <View style={{ padding: 12, flex: 1 }}>
-        <Pressable onPress={open} style={{ flex: 1 }}>
+        <Pressable onPress={open} {...press.handlers} pressRetentionOffset={16} style={{ flex: 1 }}>
           {hasProductReviews(product.reviewCount) ? (
             <ClickableProductRating rating={product.rating} reviewCount={product.reviewCount} productId={product.id} size="sm" style={{ marginBottom: 4 }} />
           ) : null}
@@ -156,7 +175,7 @@ export function ProductGridItem({
         </Pressable>
         {product.tags && product.tags.length > 0 ? <ProductTagChips tags={product.tags} style={{ marginTop: 8 }} /> : null}
       </View>
-    </View>
+    </Animated.View>
   )
 }
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
-import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native"
+import { ActivityIndicator, View, type StyleProp, type ViewStyle } from "react-native"
 
+import { PressableScale } from "@/components/motion/press-scale"
 import { AppText } from "@/components/ui/text"
 import { useColors } from "@/theme/theme-provider"
 
@@ -42,10 +43,10 @@ export function Chip({
   const colors = useColors()
   const soft = tone === "primary-soft"
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [
+      style={[
         {
           flexDirection: "row",
           alignItems: "center",
@@ -56,7 +57,6 @@ export function Chip({
           borderWidth: 1,
           borderColor: active ? colors.primary : soft ? "rgba(8,145,178,0.3)" : colors.border,
           backgroundColor: active ? colors.primary : soft ? "rgba(8,145,178,0.05)" : colors.card,
-          opacity: pressed ? 0.85 : 1,
         },
         style,
       ]}
@@ -65,7 +65,7 @@ export function Chip({
       <AppText size={14} weight="medium" color={active ? colors.primaryForeground : colors.foreground}>
         {label}
       </AppText>
-    </Pressable>
+    </PressableScale>
   )
 }
 

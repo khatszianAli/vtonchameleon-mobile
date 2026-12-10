@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from "react-native"
+import { ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { MotionModal } from "@/components/motion/motion-modal"
 import { AppText } from "@/components/ui/text"
 import { useColors } from "@/theme/theme-provider"
 
@@ -24,10 +25,15 @@ export function BottomSheet({
   const colors = useColors()
   const insets = useSafeAreaInsets()
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <Pressable style={{ flex: 1, backgroundColor: colors.overlay }} onPress={onClose} />
-        <View style={{ maxHeight: "88%", backgroundColor: colors.background, borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: insets.bottom }}>
+    <MotionModal
+      open={open}
+      onClose={onClose}
+      variant="sheet"
+      panelStyle={{ maxHeight: "88%", backgroundColor: colors.background, borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: insets.bottom }}
+    >
+        <View style={{ alignItems: "center", paddingTop: 8 }}>
+          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
+        </View>
           {title || description ? (
             <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 16, paddingVertical: 16, gap: 4 }}>
               {title ? (
@@ -46,8 +52,6 @@ export function BottomSheet({
             {children}
           </ScrollView>
           {footer ? <View style={{ flexDirection: "row", gap: 8, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 16, paddingVertical: 12 }}>{footer}</View> : null}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </MotionModal>
   )
 }

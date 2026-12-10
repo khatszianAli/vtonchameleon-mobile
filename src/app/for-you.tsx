@@ -2,8 +2,9 @@ import { LinearGradient } from "expo-linear-gradient"
 import { router } from "expo-router"
 import { Loader2, RotateCw, Sparkles, Users } from "lucide-react-native"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, Pressable, View } from "react-native"
+import { Pressable, View } from "react-native"
 
+import { ProductGridSkeleton } from "@/components/motion/skeleton"
 import { SiteScreen } from "@/components/layout/site-screen"
 import { PAGE_PADDING } from "@/components/product/product-grid"
 import { ProductList } from "@/components/product/product-list"
@@ -184,7 +185,7 @@ export default function ForYouScreen() {
   return (
     <SiteScreen scroll={false}>
       {!ready ? (
-        <ActivityIndicator style={{ marginTop: 48 }} color={colors.primary} />
+        <ProductGridSkeleton rows={3} horizontalPadding={16} />
       ) : (
         <ProductList
           products={products}

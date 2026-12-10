@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { useLocalSearchParams } from "expo-router"
 import { useEffect } from "react"
-import { ActivityIndicator, View } from "react-native"
+import { View } from "react-native"
 
+import { ProductGridSkeleton } from "@/components/motion/skeleton"
 import { SiteFooter } from "@/components/home/site-footer"
 import { SiteScreen } from "@/components/layout/site-screen"
 import { PAGE_PADDING, ProductCarousel } from "@/components/product/product-grid"
@@ -24,7 +25,7 @@ export default function CollectionScreen() {
   return (
     <SiteScreen contentPadding={false}>
       <View style={{ paddingHorizontal: PAGE_PADDING, paddingVertical: 32, gap: 32, minHeight: 360 }}>
-        {query.isLoading ? <ActivityIndicator /> : null}
+        {query.isLoading ? <ProductGridSkeleton rows={2} horizontalPadding={0} /> : null}
         {!query.isLoading && !collection ? (
           <AppText size={20} weight="bold" align="center">
             {t.collectionNotFoundTitle}

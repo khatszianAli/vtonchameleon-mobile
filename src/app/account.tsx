@@ -6,6 +6,7 @@ import { ChevronRight, Heart, Mail, MapPin, MessageCircle, Phone, Settings, Spar
 import { useEffect, useState } from "react"
 import { Pressable, ScrollView, View } from "react-native"
 
+import { PressableScale } from "@/components/motion/press-scale"
 import { SiteScreen } from "@/components/layout/site-screen"
 import { ProfileAvatarUpload } from "@/components/profile/profile-avatar-upload"
 import { Button } from "@/components/ui/button"
@@ -62,16 +63,16 @@ export default function AccountScreen() {
     </View>
   )
   const tile = (Icon: typeof Mail, label: string, href: string) => (
-    <Pressable
+    <PressableScale
       key={label}
       onPress={() => router.push(href as Href)}
-      style={({ pressed }) => [cardStyle(colors), { flexBasis: "47%", flexGrow: 1, minHeight: 72, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 12, backgroundColor: pressed ? "rgba(8,145,178,0.05)" : colors.card }]}
+      style={[cardStyle(colors), { flexBasis: "47%", flexGrow: 1, minHeight: 72, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.card }]}
     >
       <Icon size={20} color={colors.primary} />
       <AppText size={14} weight="semibold" style={{ marginTop: 8 }}>
         {label}
       </AppText>
-    </Pressable>
+    </PressableScale>
   )
 
   return (

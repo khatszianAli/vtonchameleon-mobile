@@ -1,6 +1,10 @@
 import { router } from "expo-router"
 import { Heart, Sparkles, Star } from "lucide-react-native"
+import * as Haptics from "expo-haptics"
 import { Pressable, View, type StyleProp, type ViewStyle } from "react-native"
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated"
+
+import { EASE_OUT, SPRING } from "@/components/motion/tokens"
 
 import { AppText } from "@/components/ui/text"
 import { useAuth } from "@/context/auth-provider"
@@ -145,12 +149,27 @@ export function WishlistHeartButton({
 }) {
   const { isDark, colors } = useAppTheme()
   const dim = size === "sm" ? 32 : 40
+  const reduced = useReducedMotion()
+  const scale = useSharedValue(1)
+  const heartStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))
+  // Adding to favourites is a rare, user-caused moment: the heart pops (delight budget) with a
+  // light haptic on the same frame. Removing just ticks.
+  const press = () => {
+    if (!isWishlisted) {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+      if (!reduced) scale.set(withSequence(withTiming(0.8, { duration: 90, easing: EASE_OUT }), withSpring(1, SPRING.pop)))
+    } else {
+      void Haptics.selectionAsync().catch(() => {})
+    }
+    onToggle()
+  }
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={isWishlisted ? t.removedFromWishlist : t.wishlist}
       disabled={disabled}
-      onPress={onToggle}
+      onPress={press}
+      hitSlop={6}
       style={[
         {
           width: dim,
@@ -169,12 +188,14 @@ export function WishlistHeartButton({
         style,
       ]}
     >
-      <Heart
-        size={size === "sm" ? 16 : 20}
-        color={isWishlisted ? colors.red500 : isDark ? "#d4d4d8" : "#3f3f46"}
-        fill={isWishlisted ? colors.red500 : "transparent"}
-        strokeWidth={1.75}
-      />
+      <Animated.View style={heartStyle}>
+        <Heart
+          size={size === "sm" ? 16 : 20}
+          color={isWishlisted ? colors.red500 : isDark ? "#d4d4d8" : "#3f3f46"}
+          fill={isWishlisted ? colors.red500 : "transparent"}
+          strokeWidth={1.75}
+        />
+      </Animated.View>
     </Pressable>
   )
 }

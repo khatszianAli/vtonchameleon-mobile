@@ -1,6 +1,7 @@
 import type { ReactElement } from "react"
-import { ActivityIndicator, FlatList, RefreshControl, View, useWindowDimensions } from "react-native"
+import { FlatList, RefreshControl, View, useWindowDimensions } from "react-native"
 
+import { ProductGridSkeleton } from "@/components/motion/skeleton"
 import { PAGE_PADDING, ProductGridItem } from "@/components/product/product-grid"
 import { AppText } from "@/components/ui/text"
 import { t } from "@/lib/i18n/strings"
@@ -71,7 +72,7 @@ export function ProductList({
               </AppText>
             </View>
           ) : null}
-          {loading && products.length === 0 ? <ActivityIndicator style={{ padding: 32 }} color={colors.primary} /> : null}
+          {loading && products.length === 0 ? <ProductGridSkeleton rows={3} horizontalPadding={horizontalPadding} gap={GAP} /> : null}
           {!loading && !error && products.length === 0 && emptyText ? (
             <AppText size={14} muted style={{ paddingHorizontal: PAGE_PADDING }}>
               {emptyText}

@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View, type TextInputProps } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { FadeInView } from "@/components/motion/fade-in"
 import { LanguageSwitcher } from "@/components/layout/language-switcher"
 import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
@@ -19,7 +20,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: colors.authPageBg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingHorizontal: 16, paddingTop: insets.top + 56, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
-        <View
+        <FadeInView
+          rise
           style={{
             borderRadius: 16,
             borderWidth: 1,
@@ -34,7 +36,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           }}
         >
           {children}
-        </View>
+        </FadeInView>
       </ScrollView>
       <View style={{ position: "absolute", top: insets.top + 12, right: 16, flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Pressable onPress={cycle} accessibilityLabel={t.themeToggleAria} style={{ padding: 8 }}>

@@ -1,7 +1,8 @@
 import { X } from "lucide-react-native"
 import type { ReactNode } from "react"
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 
+import { MotionModal } from "@/components/motion/motion-modal"
 import { AppText } from "@/components/ui/text"
 import { useColors } from "@/theme/theme-provider"
 import { t } from "@/lib/i18n/strings"
@@ -24,13 +25,12 @@ export function Dialog({
 }) {
   const colors = useColors()
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: "center", padding: 16 }}>
-          <Pressable
-            onPress={(e) => e.stopPropagation()}
-            style={{ backgroundColor: colors.background, borderRadius: 12, borderWidth: 1, borderColor: colors.border, maxHeight: "90%", overflow: "hidden" }}
-          >
+    <MotionModal
+      open={open}
+      onClose={onClose}
+      variant="dialog"
+      panelStyle={{ backgroundColor: colors.background, borderRadius: 12, borderWidth: 1, borderColor: colors.border, maxHeight: "90%", overflow: "hidden" }}
+    >
             <ScrollView contentContainerStyle={{ padding: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
               {title || description ? (
                 <View style={{ gap: 6, paddingRight: 24 }}>
@@ -49,13 +49,10 @@ export function Dialog({
               {children}
               {footer ? <View style={{ gap: 8 }}>{footer}</View> : null}
             </ScrollView>
-            <Pressable onPress={onClose} accessibilityLabel={t.close} style={{ position: "absolute", right: 12, top: 12, padding: 6 }}>
+            <Pressable onPress={onClose} accessibilityLabel={t.close} hitSlop={8} style={{ position: "absolute", right: 12, top: 12, padding: 6 }}>
               <X size={18} color={colors.mutedForeground} />
             </Pressable>
-          </Pressable>
-        </Pressable>
-      </KeyboardAvoidingView>
-    </Modal>
+    </MotionModal>
   )
 }
 

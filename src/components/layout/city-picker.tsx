@@ -1,7 +1,8 @@
 import { Check, ChevronDown, MapPin } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { FlatList, Modal, Pressable, View } from "react-native"
+import { FlatList, Pressable, View } from "react-native"
 
+import { MotionModal } from "@/components/motion/motion-modal"
 import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
 import { useCity } from "@/context/city-provider"
@@ -43,12 +44,12 @@ export function CityListModal({ open, onClose }: { open: boolean; onClose: () =>
     return q ? cities.filter((c) => displayCityName(c.name).toLowerCase().includes(q)) : cities
   }, [cities, query])
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: "center", padding: 16 }} onPress={onClose}>
-        <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={{ backgroundColor: colors.card, borderRadius: 12, maxHeight: 460, overflow: "hidden", borderWidth: 1, borderColor: colors.border }}
-        >
+    <MotionModal
+      open={open}
+      onClose={onClose}
+      variant="dialog"
+      panelStyle={{ backgroundColor: colors.card, borderRadius: 12, maxHeight: 460, overflow: "hidden", borderWidth: 1, borderColor: colors.border }}
+    >
           <View style={{ padding: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <Input value={query} onChangeText={setQuery} placeholder={t.searchCity} autoFocus />
           </View>
@@ -93,9 +94,7 @@ export function CityListModal({ open, onClose }: { open: boolean; onClose: () =>
               )
             }}
           />
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </MotionModal>
   )
 }
 
@@ -106,9 +105,7 @@ export function CityPrompt() {
   const [listOpen, setListOpen] = useState(false)
   if (!isHydrated || !promptOpen) return null
   return (
-    <Modal visible transparent animationType="fade">
-      <View style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: "center", padding: 16 }}>
-        <View style={{ backgroundColor: colors.background, borderRadius: 12, padding: 24, alignItems: "center", gap: 12 }}>
+    <MotionModal open variant="dialog" dismissable={false} panelStyle={{ backgroundColor: colors.background, borderRadius: 12, padding: 24, alignItems: "center", gap: 12 }}>
           <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(8,145,178,0.12)", alignItems: "center", justifyContent: "center" }}>
             <MapPin size={24} color={colors.primary} />
           </View>
@@ -128,9 +125,7 @@ export function CityPrompt() {
             </AppText>
             <ChevronDown size={14} color={colors.mutedForeground} />
           </Pressable>
-        </View>
-      </View>
       <CityListModal open={listOpen} onClose={() => setListOpen(false)} />
-    </Modal>
+    </MotionModal>
   )
 }

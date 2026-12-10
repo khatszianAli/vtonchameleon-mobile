@@ -20,9 +20,10 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react-native"
-import { Modal, Pressable, ScrollView, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { MotionModal } from "@/components/motion/motion-modal"
 import { LanguageSwitcher } from "@/components/layout/language-switcher"
 import { AppText } from "@/components/ui/text"
 import { useAuth } from "@/context/auth-provider"
@@ -112,9 +113,12 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
   )
 
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, flexDirection: "row" }}>
-        <View style={{ width: "86%", maxWidth: 352, backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <MotionModal
+      open={open}
+      onClose={onClose}
+      variant="drawer"
+      panelStyle={{ width: "86%", maxWidth: 352, backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }}
+    >
           <View style={{ padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 }}>
             <AppText size={16} weight="semibold">
               {t.menu}
@@ -172,9 +176,6 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
               </Pressable>
             ) : null}
           </View>
-        </View>
-        <Pressable style={{ flex: 1, backgroundColor: colors.overlay }} onPress={onClose} />
-      </View>
-    </Modal>
+    </MotionModal>
   )
 }

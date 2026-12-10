@@ -10,6 +10,8 @@ import {
   HomeSpotlight,
 } from "@/components/home/home-sections"
 import { SiteFooter } from "@/components/home/site-footer"
+import { FadeInView } from "@/components/motion/fade-in"
+import { HomeRowSkeleton } from "@/components/motion/skeleton"
 import { SiteScreen } from "@/components/layout/site-screen"
 import { PAGE_PADDING } from "@/components/product/product-grid"
 import { useAuth } from "@/context/auth-provider"
@@ -103,6 +105,13 @@ export default function HomeScreen() {
             sponsored={collection.is_sponsored}
           />
         ))}
+        {home.isLoading ? (
+          <>
+            <HomeRowSkeleton />
+            <HomeRowSkeleton />
+          </>
+        ) : (
+          <FadeInView style={{ gap: 40 }}>
         <HomeCollectionRow
           title={t.homeCollectionNewTitle}
           description={cityLabel ? t.homeCollectionNewDescCity(cityLabel) : t.homeCollectionNewDesc}
@@ -124,6 +133,8 @@ export default function HomeScreen() {
           linkLabel={t.homeViewAll}
           products={data?.saleProducts ?? []}
         />
+          </FadeInView>
+        )}
         <HomeCatalogCta cityLabel={cityLabel} />
       </View>
       <SiteFooter />

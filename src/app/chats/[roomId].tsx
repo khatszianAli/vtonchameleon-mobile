@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { FadeInView } from "@/components/motion/fade-in"
+import { ChatMessagesSkeleton } from "@/components/motion/skeleton"
 import { CounterpartyAvatar, MessageBubble, ProductBanner } from "@/components/chat/chat-ui"
 import { ChatClothingWallpaper } from "@/components/chat/chat-wallpaper"
 import { VoiceRecordButton } from "@/components/chat/voice"
@@ -268,8 +270,9 @@ export default function ChatRoomScreen() {
       <View style={{ flex: 1 }}>
       <ChatClothingWallpaper />
       {history.isLoading ? (
-        <ActivityIndicator style={{ marginTop: 32 }} color={colors.primary} />
+        <ChatMessagesSkeleton />
       ) : (
+        <FadeInView style={{ flex: 1 }}>
         <FlatList
           ref={listRef}
           inverted
@@ -304,6 +307,7 @@ export default function ChatRoomScreen() {
             )
           }}
         />
+        </FadeInView>
       )}
       </View>
 

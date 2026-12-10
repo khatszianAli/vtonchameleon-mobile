@@ -5,6 +5,7 @@ import { Calendar, ChevronRight, Loader2, MapPin, MessageCircle, Package, Star, 
 import { useEffect, useState, type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
+import { SellerSkeleton } from "@/components/motion/skeleton"
 import { SiteScreen } from "@/components/layout/site-screen"
 import { ProductGrid } from "@/components/product/product-grid"
 import { ReportSellerDialog, SellerAvatar, SellerContactBadges } from "@/components/seller/seller-bits"
@@ -151,9 +152,7 @@ export default function SellerScreen() {
   if (query.isLoading) {
     return (
       <SiteScreen>
-        <AppText size={14} muted align="center" style={{ paddingVertical: 96 }}>
-          {t.loadingSeller}
-        </AppText>
+        <SellerSkeleton />
       </SiteScreen>
     )
   }

@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query"
 import { router } from "expo-router"
 import { MessageCircle } from "lucide-react-native"
 import { useCallback } from "react"
-import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
+import { FlatList, RefreshControl, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { FadeInView } from "@/components/motion/fade-in"
+import { ChatListSkeleton } from "@/components/motion/skeleton"
 import { ChatEmptyState, RoomRow } from "@/components/chat/chat-ui"
 import { BottomNav } from "@/components/layout/bottom-nav"
 import { AppText } from "@/components/ui/text"
@@ -53,8 +55,9 @@ export default function ChatsScreen() {
         ) : null}
       </View>
       {!ready || rooms.isLoading ? (
-        <ActivityIndicator style={{ marginTop: 32 }} color={colors.primary} />
+        <ChatListSkeleton />
       ) : (
+        <FadeInView style={{ flex: 1 }}>
         <FlatList
           style={{ backgroundColor: colors.card }}
           data={rooms.data ?? []}
@@ -70,6 +73,7 @@ export default function ChatsScreen() {
           }
           ListEmptyComponent={<ChatEmptyState />}
         />
+        </FadeInView>
       )}
       <BottomNav />
     </View>

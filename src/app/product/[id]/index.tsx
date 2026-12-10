@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react-native"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { FlatList, Pressable, View, useWindowDimensions } from "react-native"
 
+import { ProductDetailSkeleton } from "@/components/motion/skeleton"
 import { SiteScreen } from "@/components/layout/site-screen"
 import {
   ClickableProductRating,
@@ -407,9 +408,7 @@ export default function ProductScreen() {
     return (
       <SiteScreen>
         <BackBar />
-        <AppText size={14} muted align="center" style={{ paddingVertical: 96 }}>
-          {t.loadingProduct}
-        </AppText>
+        <ProductDetailSkeleton />
       </SiteScreen>
     )
   }

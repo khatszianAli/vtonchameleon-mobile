@@ -14,7 +14,8 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Камера нужна, чтобы сделать фото для виртуальной примерки и отправлять фото в чат.",
         "NSPhotoLibraryUsageDescription": "Доступ к фото нужен, чтобы выбрать фото для примерки, аватар или фото товара.",
-        "NSMicrophoneUsageDescription": "Микрофон нужен для голосовых сообщений в чате."
+        "NSMicrophoneUsageDescription": "Микрофон нужен для голосовых сообщений в чате.",
+        "CADisableMinimumFrameDurationOnPhone": true
       }
     },
     "android": {

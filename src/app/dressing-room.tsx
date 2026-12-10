@@ -2,8 +2,9 @@ import { Image } from "expo-image"
 import { router } from "expo-router"
 import { Check, ChevronDown, ChevronRight, ChevronUp, Shirt, Sparkles } from "lucide-react-native"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ActivityIndicator, Pressable, ScrollView, View, useWindowDimensions } from "react-native"
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
 
+import { ProductGridSkeleton } from "@/components/motion/skeleton"
 import { SiteScreen } from "@/components/layout/site-screen"
 import { DemoTryOnBadge } from "@/components/product/product-bits"
 import { Button } from "@/components/ui/button"
@@ -173,7 +174,7 @@ export default function DressingRoomScreen() {
   if (!ready) {
     return (
       <SiteScreen>
-        <ActivityIndicator style={{ marginTop: 48 }} color={colors.primary} />
+        <ProductGridSkeleton rows={3} horizontalPadding={16} />
       </SiteScreen>
     )
   }
@@ -255,7 +256,7 @@ export default function DressingRoomScreen() {
               </AppText>
             </View>
           ) : null}
-          {feed.loadingRecommended || feed.loadingCatalog ? <ActivityIndicator style={{ padding: 24 }} color={colors.primary} /> : null}
+          {feed.loadingRecommended || feed.loadingCatalog ? <ProductGridSkeleton rows={2} horizontalPadding={0} /> : null}
 
           {!feed.loadingRecommended && feed.recommendedProducts.length > 0 ? (
             <View style={{ marginBottom: 32 }}>

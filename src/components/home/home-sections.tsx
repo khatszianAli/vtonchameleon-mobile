@@ -4,6 +4,7 @@ import { router, type Href } from "expo-router"
 import { ChevronRight, Shirt, Sparkles, Tag, Users } from "lucide-react-native"
 import { Pressable, View } from "react-native"
 
+import { PressableScale } from "@/components/motion/press-scale"
 import { PAGE_PADDING, ProductCarousel } from "@/components/product/product-grid"
 import { Chip } from "@/components/ui/misc"
 import { AppText } from "@/components/ui/text"
@@ -35,27 +36,27 @@ export function HomeHero({ hasSelfie }: { hasSelfie?: boolean }) {
           {hasSelfie ? t.heroSelfieSaved : t.homeHeroSubtitle}
         </AppText>
         <View style={{ gap: 8 }}>
-          <Pressable
+          <PressableScale
             onPress={() =>
               isAuthenticated ? router.push("/dressing-room") : router.push({ pathname: "/login", params: { next: "/dressing-room" } })
             }
-            style={({ pressed }) => ({ height: 40, borderRadius: 6, backgroundColor: colors.card, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, opacity: pressed ? 0.9 : 1 })}
+            style={{ height: 40, borderRadius: 6, backgroundColor: colors.card, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}
           >
             <Sparkles size={16} color={colors.foreground} />
             <AppText size={14} weight="semibold">
               {t.homeHeroPrimaryCta}
             </AppText>
             <ChevronRight size={16} color={colors.foreground} />
-          </Pressable>
-          <Pressable
+          </PressableScale>
+          <PressableScale
             onPress={() => router.push("/shop")}
-            style={({ pressed }) => ({ height: 40, borderRadius: 6, borderWidth: 1, borderColor: "rgba(255,255,255,0.35)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: pressed ? "rgba(255,255,255,0.1)" : "transparent" })}
+            style={{ height: 40, borderRadius: 6, borderWidth: 1, borderColor: "rgba(255,255,255,0.35)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}
           >
             <AppText size={14} weight="semibold" color={colors.primaryForeground}>
               {t.homeHeroSecondaryCta}
             </AppText>
             <ChevronRight size={16} color={colors.primaryForeground} />
-          </Pressable>
+          </PressableScale>
         </View>
       </View>
     </LinearGradient>
@@ -179,7 +180,7 @@ export function HomeSpotlight({ collection }: { collection: StorefrontCollection
             </AppText>
           ) : null}
         </View>
-        <Pressable
+        <PressableScale
           onPress={() => router.push(href as Href)}
           style={{ alignSelf: "flex-start", height: 32, borderRadius: 6, backgroundColor: colors.primary, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 4 }}
         >
@@ -187,7 +188,7 @@ export function HomeSpotlight({ collection }: { collection: StorefrontCollection
             {t.homeCollectionViewShop}
           </AppText>
           <ChevronRight size={16} color={colors.primaryForeground} />
-        </Pressable>
+        </PressableScale>
       </View>
     </LinearGradient>
   )
@@ -203,7 +204,7 @@ export function HomeCatalogCta({ cityLabel }: { cityLabel: string | null }) {
       <AppText size={14} muted align="center" style={{ marginTop: 8 }}>
         {cityLabel ? t.homeCatalogCtaDescCity(cityLabel) : t.homeCatalogCtaDesc}
       </AppText>
-      <Pressable
+      <PressableScale
         onPress={() => router.push("/shop")}
         style={{ marginTop: 20, height: 40, borderRadius: 6, backgroundColor: colors.primary, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", gap: 8 }}
       >
@@ -211,7 +212,7 @@ export function HomeCatalogCta({ cityLabel }: { cityLabel: string | null }) {
           {cityLabel ? t.homeCatalogCtaButtonCity(cityLabel) : t.homeCatalogCtaButton}
         </AppText>
         <ChevronRight size={16} color={colors.primaryForeground} />
-      </Pressable>
+      </PressableScale>
     </View>
   )
 }

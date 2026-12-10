@@ -5,6 +5,7 @@ import { Camera, ImageIcon, Search, SlidersHorizontal, X } from "lucide-react-na
 import { useEffect, useMemo, useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 
+import { ProductGridSkeleton } from "@/components/motion/skeleton"
 import { SiteScreen } from "@/components/layout/site-screen"
 import { ProductGrid } from "@/components/product/product-grid"
 import { BottomSheet } from "@/components/ui/bottom-sheet"
@@ -233,7 +234,7 @@ export default function SearchScreen() {
         </AppText>
 
         <View style={{ marginTop: 16 }}>
-          {loading ? <ActivityIndicator style={{ padding: 32 }} color={colors.primary} /> : null}
+          {loading ? <ProductGridSkeleton rows={3} horizontalPadding={0} /> : null}
           {error ? (
             <View style={{ borderRadius: 8, backgroundColor: "rgba(223,32,46,0.1)", paddingHorizontal: 16, paddingVertical: 12 }}>
               <AppText size={14} color={colors.destructive}>

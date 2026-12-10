@@ -1,5 +1,8 @@
 import type { ReactNode } from "react"
 import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native"
+import Animated from "react-native-reanimated"
+
+import { usePressScale } from "@/components/motion/press-scale"
 
 import { AppText } from "@/components/ui/text"
 import { useColors } from "@/theme/theme-provider"
@@ -24,6 +27,8 @@ export interface ButtonProps {
 }
 
 const HEIGHT: Record<Size, number> = { sm: 32, md: 40, lg: 48 }
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 export function Button({
   label,
@@ -50,13 +55,17 @@ export function Button({
     auth: { bg: colors.authButton, fg: colors.authButtonText },
   }
   const p = palette[variant]
+  const press = usePressScale()
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       onPress={onPress}
+      onPressIn={press.handlers.onPressIn}
+      onPressOut={press.handlers.onPressOut}
+      pressRetentionOffset={16}
       disabled={disabled || loading}
-      style={({ pressed }) => [
+      style={[
         {
           height: HEIGHT[size],
           paddingHorizontal: size === "sm" ? 12 : 16,
@@ -68,10 +77,11 @@ export function Button({
           alignItems: "center",
           justifyContent: "center",
           gap: 8,
-          opacity: disabled ? 0.6 : pressed ? 0.85 : 1,
+          opacity: disabled ? 0.6 : 1,
           alignSelf: fullWidth ? "stretch" : undefined,
         },
         style,
+        press.style,
       ]}
     >
       {loading ? <ActivityIndicator color={textColor ?? p.fg} size="small" /> : leftIcon}
@@ -82,6 +92,6 @@ export function Button({
       ) : null}
       {children}
       {rightIcon ? <View>{rightIcon}</View> : null}
-    </Pressable>
+    </AnimatedPressable>
   )
 }
