@@ -154,17 +154,38 @@ export async function getTryOnStatus(taskId: string): Promise<TryOnStatusRespons
   return response.json() as Promise<TryOnStatusResponse>
 }
 
+/** Network drops and 5xx/429 answers while polling are temporary: the job keeps running on the server. */
+function isTransientPollError(error: unknown): boolean {
+  if (error instanceof TryOnApiError) {
+    const code = error.statusCode ?? 0
+    return code === 429 || code >= 500
+  }
+  // fetch() rejects with a TypeError when the phone loses the connection.
+  return true
+}
+
+const MAX_CONSECUTIVE_POLL_FAILURES = 6
+
 export async function pollTryOnUntilDone(
   taskId: string,
   onTick?: (status: TryOnStatusResponse) => void,
 ): Promise<TryOnStatusResponse> {
   const startedAt = Date.now()
+  let consecutiveFailures = 0
   for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt++) {
-    const status = await getTryOnStatus(taskId)
-    onTick?.(status)
+    try {
+      const status = await getTryOnStatus(taskId)
+      consecutiveFailures = 0
+      onTick?.(status)
 
-    if (status.status === "completed" || status.status === "failed") {
-      return status
+      if (status.status === "completed" || status.status === "failed") {
+        return status
+      }
+    } catch (error) {
+      consecutiveFailures += 1
+      if (!isTransientPollError(error) || consecutiveFailures >= MAX_CONSECUTIVE_POLL_FAILURES) {
+        throw error
+      }
     }
 
     const elapsed = Date.now() - startedAt

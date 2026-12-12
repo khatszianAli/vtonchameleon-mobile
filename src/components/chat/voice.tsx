@@ -38,8 +38,13 @@ export function VoiceRecordButton({ disabled, onRecorded }: { disabled?: boolean
     if (timer.current) clearInterval(timer.current)
     setRecording(false)
     await recorder.stop()
-    await setAudioModeAsync({ allowsRecording: false })
-    if (recorder.uri && elapsed >= 1) onRecorded({ uri: recorder.uri, name: `voice-${Date.now()}.m4a`, type: "audio/mp4" })
+    await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true })
+    if (!recorder.uri) return
+    if (elapsed < 1) {
+      notifyUserMessage(t.appVoiceTooShort)
+      return
+    }
+    onRecorded({ uri: recorder.uri, name: `voice-${Date.now()}.m4a`, type: "audio/mp4" })
   }
   return (
     <Pressable
@@ -71,6 +76,8 @@ export function VoiceMessagePlayer({ uri, own }: { uri: string; own: boolean }) 
         onPress={() => {
           if (status.playing) player.pause()
           else {
+            // Voice messages should be heard even with the iPhone's silent switch on.
+            void setAudioModeAsync({ playsInSilentMode: true }).catch(() => {})
             if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration)) void player.seekTo(0)
             player.play()
           }

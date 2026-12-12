@@ -57,6 +57,11 @@ function ThemedStack() {
  * (release builds treat an uncaught render error as fatal). No providers here on purpose.
  */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  // If the error happens before LaunchIntro mounts, the native splash would stay on top of
+  // this screen forever and the app would look frozen. Hide it here too.
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => {})
+  }, [])
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16, backgroundColor: "#f5f4f1" }}>
       <Text style={{ fontSize: 18, fontWeight: "600", color: "#18181b", textAlign: "center" }}>{t.genericTechnicalError}</Text>

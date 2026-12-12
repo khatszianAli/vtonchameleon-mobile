@@ -2121,6 +2121,9 @@ export const ru = {
   appSellerInactive: "Кабинет продавца сейчас недоступен. Подробности — на сайте VTON.",
   appBecomeSellerOnWebsite: "Стать продавцом на сайте",
   appOpenInBrowser: "Открыть в браузере",
+  appFileTooLarge: (sizeMb: number, maxMb: number) =>
+    `Файл слишком большой: ${sizeMb} МБ. Максимум ${maxMb} МБ.`,
+  appVoiceTooShort: "Голосовое слишком короткое. Запишите хотя бы секунду.",
 } as const
 
 export type Strings = {

@@ -10,32 +10,62 @@ import { notifyError, notifyUserMessage } from "@/lib/notifications"
 import { guessMimeType, type UploadFile } from "@/lib/upload-file"
 import { useColors } from "@/theme/theme-provider"
 
-/** Pick a photo from the camera or the gallery as an UploadFile. */
-export async function pickImage(source: "camera" | "library", options?: { allowsEditing?: boolean }): Promise<UploadFile | null> {
-  const permission =
-    source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync()
-  if (!permission.granted) {
-    notifyUserMessage(t.appPermissionDenied)
-    return null
+/** Backend upload limits (bytes) — see vtonchameleon-backend blob_storage / routers. */
+export const UPLOAD_LIMITS = {
+  avatar: 5 * 1024 * 1024,
+  productImage: 10 * 1024 * 1024,
+  productVideo: 50 * 1024 * 1024,
+  tryOn: 15 * 1024 * 1024,
+  chat: 15 * 1024 * 1024,
+} as const
+
+const MB = 1024 * 1024
+
+/** Stop before a long upload that the backend would reject anyway. */
+function withinLimit(fileSize: number | undefined, maxBytes: number | undefined): boolean {
+  if (!maxBytes || !fileSize || fileSize <= maxBytes) return true
+  notifyUserMessage(t.appFileTooLarge(Math.ceil(fileSize / MB), Math.floor(maxBytes / MB)))
+  return false
+}
+
+/**
+ * Pick a photo from the camera or the gallery as an UploadFile.
+ * The gallery uses the system photo picker, which needs no library permission
+ * (asking for it first blocked the gallery for people who had said no).
+ * Photos are re-encoded at quality 0.8 so a full-size iPhone photo fits the limits.
+ */
+export async function pickImage(
+  source: "camera" | "library",
+  options?: { allowsEditing?: boolean; maxBytes?: number },
+): Promise<UploadFile | null> {
+  if (source === "camera") {
+    const permission = await ImagePicker.requestCameraPermissionsAsync()
+    if (!permission.granted) {
+      notifyUserMessage(t.appPermissionDenied)
+      return null
+    }
   }
-  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.9, allowsEditing: options?.allowsEditing }
+  const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.8, allowsEditing: options?.allowsEditing }
   const result = source === "camera" ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts)
   if (result.canceled || !result.assets?.[0]) return null
   const asset = result.assets[0]
+  if (!withinLimit(asset.fileSize, options?.maxBytes)) return null
   const name = asset.fileName || `photo-${Date.now()}.jpg`
   return { uri: asset.uri, name, type: asset.mimeType || guessMimeType(name) }
 }
 
-/** Pick a video from the gallery (seller product media). */
-export async function pickVideo(): Promise<UploadFile | null> {
-  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
-  if (!permission.granted) {
-    notifyUserMessage(t.appPermissionDenied)
-    return null
-  }
-  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["videos"], quality: 1 })
+/**
+ * Pick a video from the gallery (seller product media).
+ * iOS exports it as 1080p H.264 instead of the 4K original, so it fits the 50 MB limit.
+ */
+export async function pickVideo(options?: { maxBytes?: number }): Promise<UploadFile | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["videos"],
+    videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
+  })
   if (result.canceled || !result.assets?.[0]) return null
   const asset = result.assets[0]
+  if (!withinLimit(asset.fileSize, options?.maxBytes ?? UPLOAD_LIMITS.productVideo)) return null
   const name = asset.fileName || `video-${Date.now()}.mp4`
   return { uri: asset.uri, name, type: asset.mimeType || guessMimeType(name, "video/mp4") }
 }
@@ -46,7 +76,7 @@ export function SelfieUploadDialog({ open, onClose, onUploaded }: { open: boolea
   const { setHumanSelfieFromFile } = useVton()
   const handle = async (source: "camera" | "library") => {
     try {
-      const file = await pickImage(source)
+      const file = await pickImage(source, { maxBytes: UPLOAD_LIMITS.tryOn })
       if (!file) return
       await setHumanSelfieFromFile(file)
       onClose()

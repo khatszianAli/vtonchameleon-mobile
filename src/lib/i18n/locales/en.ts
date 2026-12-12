@@ -2094,4 +2094,7 @@ export const en = {
   appSellerInactive: "The seller dashboard is unavailable right now. Details are on the VTON website.",
   appBecomeSellerOnWebsite: "Become a seller on the website",
   appOpenInBrowser: "Open in browser",
+  appFileTooLarge: (sizeMb: number, maxMb: number) =>
+    `This file is too large: ${sizeMb} MB. The limit is ${maxMb} MB.`,
+  appVoiceTooShort: "The voice message is too short. Record for at least one second.",
 } satisfies Strings

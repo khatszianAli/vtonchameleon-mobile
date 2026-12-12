@@ -8,28 +8,40 @@ const STORAGE_KEY = "vton_human_selfie"
 const PRODUCT_KEY = "vton_selected_product_id"
 const CATEGORY_KEY = "vton_garment_category"
 
-/** Native: the selfie file is copied into the app's document directory (kept across launches). */
+/**
+ * Native: the selfie file is copied into the app's document directory (kept across launches).
+ * iOS can move the app container to a new path after a reinstall or update, so we keep only the
+ * file name and rebuild the full path from the current document directory on every launch.
+ */
+function selfieFileFor(stored: StoredSelfie): File {
+  const name = stored.dataUrl.split("/").pop() ?? stored.dataUrl
+  return new File(Paths.document, name)
+}
+
 export function loadStoredSelfie(): StoredSelfie | null {
   try {
     const raw = kv.get(STORAGE_KEY)
     if (!raw) return null
     const stored = JSON.parse(raw) as StoredSelfie
-    if (!new File(stored.dataUrl).exists) return null
-    return stored
+    const file = selfieFileFor(stored)
+    if (!file.exists) return null
+    return { ...stored, dataUrl: file.uri }
   } catch {
     return null
   }
 }
 
 export function saveStoredSelfie(selfie: StoredSelfie): void {
-  kv.set(STORAGE_KEY, JSON.stringify(selfie))
+  // Store the bare file name; loadStoredSelfie() resolves it against the current document dir.
+  const name = selfie.dataUrl.split("/").pop() ?? selfie.dataUrl
+  kv.set(STORAGE_KEY, JSON.stringify({ ...selfie, dataUrl: name }))
 }
 
 export function clearStoredSelfie(): void {
   try {
     const raw = kv.get(STORAGE_KEY)
     if (raw) {
-      const file = new File((JSON.parse(raw) as StoredSelfie).dataUrl)
+      const file = selfieFileFor(JSON.parse(raw) as StoredSelfie)
       if (file.exists) file.delete()
     }
   } catch {

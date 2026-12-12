@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { FieldLabel } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
-import { pickImage } from "@/components/vton/selfie-picker"
+import { pickImage, UPLOAD_LIMITS } from "@/components/vton/selfie-picker"
 import { useAuth } from "@/context/auth-provider"
 import { useCity } from "@/context/city-provider"
 import { formatUserFacingApiError } from "@/lib/api/api-error"
@@ -79,7 +79,7 @@ function ShopTab() {
     }
   }
   const changeAvatar = async () => {
-    const file = await pickImage("library", { allowsEditing: true })
+    const file = await pickImage("library", { allowsEditing: true, maxBytes: UPLOAD_LIMITS.avatar })
     if (!file) return
     setAvatarUploading(true)
     try {

@@ -36,7 +36,7 @@ export default function ChatsScreen() {
     void rooms.refetch()
     void refreshUnread()
   }, [rooms, refreshUnread])
-  useChatMultiplexedWs(onWs, ready)
+  useChatMultiplexedWs(onWs, ready, onWs)
   const unread = sumUnreadCount(rooms.data ?? [])
 
   return (

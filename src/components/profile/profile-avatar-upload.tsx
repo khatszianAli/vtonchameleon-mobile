@@ -3,7 +3,7 @@ import { User } from "lucide-react-native"
 import { useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 
-import { pickImage } from "@/components/vton/selfie-picker"
+import { pickImage, UPLOAD_LIMITS } from "@/components/vton/selfie-picker"
 import { resolveAssetUrl } from "@/lib/api/http"
 import { uploadUserAvatar } from "@/lib/api/users"
 import { t } from "@/lib/i18n/strings"
@@ -16,7 +16,7 @@ export function ProfileAvatarUpload({ avatarUrl, name, disabled, onUploaded, siz
   const [uploading, setUploading] = useState(false)
   const src = avatarUrl ? resolveAssetUrl(avatarUrl) : null
   const onPress = async () => {
-    const file = await pickImage("library", { allowsEditing: true })
+    const file = await pickImage("library", { allowsEditing: true, maxBytes: UPLOAD_LIMITS.avatar })
     if (!file) return
     setUploading(true)
     try {

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { FieldLabel } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { AppText } from "@/components/ui/text"
-import { pickImage, pickVideo } from "@/components/vton/selfie-picker"
+import { pickImage, pickVideo, UPLOAD_LIMITS } from "@/components/vton/selfie-picker"
 import { useCity } from "@/context/city-provider"
 import { resolveAssetUrl } from "@/lib/api/http"
 import type { ProductRecord } from "@/lib/api/products"
@@ -217,8 +217,8 @@ export function ProductForm({ product, onSubmit, submitting }: { product?: Produ
             ))}
           </View>
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            <Button size="sm" variant="outline" label={t.tryOnPhoto} leftIcon={<Camera size={14} color={colors.foreground} />} onPress={async () => { const f = await pickImage("library"); if (f) update(block.key, { tryOnFile: f }) }} />
-            <Button size="sm" variant="outline" label={t.addGalleryPhoto} leftIcon={<ImagePlus size={14} color={colors.foreground} />} onPress={async () => { const f = await pickImage("library"); if (f) update(block.key, { galleryFiles: [...block.galleryFiles, f] }) }} />
+            <Button size="sm" variant="outline" label={t.tryOnPhoto} leftIcon={<Camera size={14} color={colors.foreground} />} onPress={async () => { const f = await pickImage("library", { maxBytes: UPLOAD_LIMITS.productImage }); if (f) update(block.key, { tryOnFile: f }) }} />
+            <Button size="sm" variant="outline" label={t.addGalleryPhoto} leftIcon={<ImagePlus size={14} color={colors.foreground} />} onPress={async () => { const f = await pickImage("library", { maxBytes: UPLOAD_LIMITS.productImage }); if (f) update(block.key, { galleryFiles: [...block.galleryFiles, f] }) }} />
             <Button size="sm" variant="outline" label={t.addGalleryVideo} leftIcon={<Film size={14} color={colors.foreground} />} onPress={async () => { const f = await pickVideo(); if (f) update(block.key, { videoFiles: [...block.videoFiles, f] }) }} />
           </View>
         </View>

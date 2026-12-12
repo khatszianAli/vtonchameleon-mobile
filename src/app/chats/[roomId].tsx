@@ -14,7 +14,7 @@ import { AppText, fontStyle } from "@/components/ui/text"
 import { Dialog, FieldLabel, OptionList } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { pickImage } from "@/components/vton/selfie-picker"
+import { pickImage, UPLOAD_LIMITS } from "@/components/vton/selfie-picker"
 import { useAuth } from "@/context/auth-provider"
 import { setActiveChatRoomId, useChatUnread } from "@/context/chat-unread"
 import { useChatMultiplexedWs } from "@/hooks/use-chat-multiplexed-ws"
@@ -120,6 +120,11 @@ export default function ChatRoomScreen() {
       [roomId, user?.id],
     ),
     ready,
+    // Back from the background or after a dropped connection: reload what arrived meanwhile.
+    useCallback(() => {
+      void history.refetch()
+      void markChatRoomRead(roomId).then(() => refreshUnread()).catch(() => {})
+    }, [history, roomId, refreshUnread]),
   )
   const markAsReadRef = useRef(markAsRead)
   markAsReadRef.current = markAsRead
@@ -162,6 +167,11 @@ export default function ChatRoomScreen() {
       setMessages((prev) => mergeChatMessage(prev.filter((m) => m.id !== optimisticId), sent))
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== optimisticId))
+      // Give the typed text back so a failed send on a bad connection can be retried.
+      if (payload.text && !payload.productId && !payload.file && !payload.stickerUrl) {
+        const failedText = payload.text
+        setText((current) => (current ? current : failedText))
+      }
       notifyUserMessage(formatUserFacingApiError(err, t.couldNotSendMessage))
     }
   }
@@ -185,7 +195,7 @@ export default function ChatRoomScreen() {
     await send({ text: value || (staged ? productDraftGreeting() : undefined), productId: staged?.id, replyToId: replyTo?.id })
   }
   const attach = async () => {
-    const file: UploadFile | null = await pickImage("library")
+    const file: UploadFile | null = await pickImage("library", { maxBytes: UPLOAD_LIMITS.chat })
     if (file) await send({ file, messageType: "image", replyToId: replyTo?.id })
   }
   const react = async (message: ChatMessage, emoji: string) => {
