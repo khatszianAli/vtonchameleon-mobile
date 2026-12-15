@@ -54,7 +54,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "apiUrl": "https://www.vtonchameleon.com"
+      "apiUrl": "https://api.vtonchameleon.com"
     }
   }
 }
