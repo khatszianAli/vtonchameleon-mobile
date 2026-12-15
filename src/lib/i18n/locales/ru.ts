@@ -206,6 +206,7 @@ export const ru = {
   chooseCity: "Выберите город",
   searchCity: "Поиск города…",
   loadingCities: "Загрузка городов…",
+  citiesLoadFailed: "Не удалось загрузить города. Проверьте интернет и нажмите «Повторить».",
   noCityFound: "Город не найден.",
   marketplaceCities: "Города маркетплейса",
   selectDeliveryCity: "Выберите город доставки",

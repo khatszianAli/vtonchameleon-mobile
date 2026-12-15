@@ -1,5 +1,5 @@
 import { Check, ChevronDown, MapPin } from "lucide-react-native"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { FlatList, Pressable, View } from "react-native"
 
 import { MotionModal } from "@/components/motion/motion-modal"
@@ -37,8 +37,14 @@ export function CityPicker({ inverse }: { inverse?: boolean }) {
 
 export function CityListModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const colors = useColors()
-  const { cities, citiesLoading, citiesError, selectedCity, setCity } = useCity()
+  const { cities, citiesLoading, citiesError, selectedCity, setCity, reloadCities } = useCity()
   const [query, setQuery] = useState("")
+  const listMissing = cities.length === 0 && !citiesLoading
+  useEffect(() => {
+    // The first load can fail while the API wakes up; opening the list tries again.
+    if (open && listMissing) void reloadCities()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return q ? cities.filter((c) => displayCityName(c.name).toLowerCase().includes(q)) : cities
@@ -53,10 +59,30 @@ export function CityListModal({ open, onClose }: { open: boolean; onClose: () =>
           <View style={{ padding: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <Input value={query} onChangeText={setQuery} placeholder={t.searchCity} autoFocus />
           </View>
-          {citiesError ? (
-            <AppText size={12} color={colors.destructive} style={{ padding: 12 }}>
-              {citiesError}
-            </AppText>
+          {citiesError && !citiesLoading ? (
+            <View style={{ padding: 12, gap: 8 }}>
+              <AppText size={12} color={colors.destructive}>
+                {citiesError}
+              </AppText>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void reloadCities()}
+                style={({ pressed }) => ({
+                  alignSelf: "flex-start",
+                  minHeight: 36,
+                  paddingHorizontal: 14,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: colors.primary,
+                  justifyContent: "center",
+                  backgroundColor: pressed ? colors.muted : "transparent",
+                })}
+              >
+                <AppText size={13} weight="medium" color={colors.primary}>
+                  {t.retry}
+                </AppText>
+              </Pressable>
+            </View>
           ) : null}
           <AppText size={12} weight="medium" muted style={{ paddingHorizontal: 12, paddingTop: 8 }}>
             {t.marketplaceCities}

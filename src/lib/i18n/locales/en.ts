@@ -192,6 +192,7 @@ export const en = {
   chooseCity: "Choose city",
   searchCity: "Search city…",
   loadingCities: "Loading cities…",
+  citiesLoadFailed: "Couldn't load cities. Check your connection and tap Retry.",
   noCityFound: "No city found.",
   marketplaceCities: "Marketplace cities",
   selectDeliveryCity: "Select delivery city",

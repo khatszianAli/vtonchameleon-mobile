@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
@@ -15,6 +16,9 @@ import {
 } from "@/lib/city-storage"
 import type { City, SelectedCity } from "@/lib/types/city"
 import { localizeCities, localizeCity } from "@/lib/i18n/city-display"
+import { t } from "@/lib/i18n/strings"
+
+const CITY_RETRY_DELAYS_MS = [3_000, 8_000, 15_000, 30_000, 60_000]
 
 interface CityContextValue {
   cities: City[]
@@ -50,7 +54,12 @@ export function CityProvider({ children }: { children: ReactNode }) {
   const [promptOpen, setPromptOpen] = useState(false)
   const [catalogRevision, setCatalogRevision] = useState(0)
 
-  const loadCities = useCallback(async (): Promise<City[]> => {
+  const loadingRef = useRef(false)
+
+  /** Returns null when the request failed (keeps the last good list on screen). */
+  const loadCities = useCallback(async (): Promise<City[] | null> => {
+    if (loadingRef.current) return null
+    loadingRef.current = true
     setCitiesLoading(true)
     try {
       const list = localizeCities(await fetchCities())
@@ -58,46 +67,60 @@ export function CityProvider({ children }: { children: ReactNode }) {
       setCitiesError(null)
       return list
     } catch {
-      setCities([])
-      setCitiesError("Не удалось загрузить города")
-      return []
+      setCitiesError(t.citiesLoadFailed)
+      return null
     } finally {
+      loadingRef.current = false
       setCitiesLoading(false)
     }
   }, [])
 
+  const applyCityList = useCallback((list: City[]) => {
+    const stored = readPersistedCity()
+    const resolved = resolveCityFromList(stored, list)
+    if (resolved) {
+      const localized = localizeCity(resolved)
+      setSelectedCity(localized)
+      persistCity(localized)
+      setPromptOpen(false)
+    } else {
+      setSelectedCity(null)
+      setPromptOpen(list.length > 0)
+    }
+  }, [])
+
   const reloadCities = useCallback(async (): Promise<void> => {
-    await loadCities()
-  }, [loadCities])
+    const list = await loadCities()
+    if (list && !readPersistedCity()) applyCityList(list)
+  }, [applyCityList, loadCities])
 
   useEffect(() => {
     let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | null = null
 
-    const bootstrap = async () => {
+    // The API sleeps when idle and can take a minute to wake up, so a failed first load
+    // is retried in the background instead of leaving the city list empty until restart.
+    const attempt = async (retry: number) => {
       const list = await loadCities()
       if (cancelled) return
-
-      const stored = readPersistedCity()
-      const resolved = resolveCityFromList(stored, list)
-
-      if (resolved) {
-        const localized = localizeCity(resolved)
-        setSelectedCity(localized)
-        persistCity(localized)
-        setPromptOpen(false)
+      if (list) {
+        applyCityList(list)
       } else {
-        setSelectedCity(null)
-        setPromptOpen(list.length > 0)
+        const stored = readPersistedCity()
+        if (stored) setSelectedCity(localizeCity(stored))
+        if (retry < CITY_RETRY_DELAYS_MS.length) {
+          timer = setTimeout(() => void attempt(retry + 1), CITY_RETRY_DELAYS_MS[retry])
+        }
       }
-
       setIsHydrated(true)
     }
 
-    void bootstrap()
+    void attempt(0)
     return () => {
       cancelled = true
+      if (timer) clearTimeout(timer)
     }
-  }, [loadCities])
+  }, [applyCityList, loadCities])
 
   const setCity = useCallback((city: SelectedCity) => {
     persistCity(city)
