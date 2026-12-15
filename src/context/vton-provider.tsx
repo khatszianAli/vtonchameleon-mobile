@@ -63,6 +63,20 @@ import {
   setCompletedResult,
   type CompletedResultsByProductId,
 } from "@/lib/vton/completed-results"
+import { isTechnicalApiError } from "@/lib/api/api-error"
+
+/**
+ * The API fails try-on jobs with short Russian texts written for buyers ("закончились кредиты
+ * сервиса", "сервис перегружен", ...). Show those instead of the generic error so people (and
+ * support) can tell what happened; anything that looks technical still gets the generic text.
+ */
+function serverTryOnMessage(message: string | undefined): string | null {
+  const text = message?.trim() ?? ""
+  if (!text || text.length > 200) return null
+  if (!/[А-Яа-яЁё]/.test(text)) return null
+  if (isTechnicalApiError(new Error(text))) return null
+  return text
+}
 
 interface VtonContextValue {
   humanSelfie: HumanSelfie | null
@@ -608,7 +622,7 @@ export function VtonProvider({ children }: { children: ReactNode }) {
                     ? t.tryOnPhotoInvalid
                     : kind === "photo-too-large"
                       ? t.tryOnPhotoTooLarge
-                      : t.genericTechnicalError
+                      : (serverTryOnMessage(error.message) ?? t.genericTechnicalError)
           notifyUserMessage(message)
           return
         }
