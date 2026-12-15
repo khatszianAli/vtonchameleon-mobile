@@ -50,6 +50,7 @@ import {
   runDemoTryOnMock,
 } from "@/lib/vton/demo-tryon"
 import { openProductTryOn } from "@/lib/vton/try-on-navigation"
+import { ensureUploadableSelfie, prepareSelfieFile } from "@/lib/vton/prepare-selfie"
 import { classifyBuyerTryOnError } from "@/lib/vton/tryon-error-policy"
 import {
   clearAllTryOnTasks,
@@ -216,7 +217,9 @@ export function VtonProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setHumanSelfieFromFile = useCallback(async (file: UploadFile) => {
-    const stored = await fileToStoredSelfie(file)
+    // Full-size phone photos are too large for the upload; store and send a resized JPEG.
+    const prepared = await prepareSelfieFile(file)
+    const stored = await fileToStoredSelfie(prepared)
     saveStoredSelfie(stored)
     const human = await storedSelfieToHuman(stored)
     setHumanSelfie(human)
@@ -507,7 +510,7 @@ export function VtonProvider({ children }: { children: ReactNode }) {
             )
 
         const { task_id } = await createTryOnJob({
-          humanImage: humanSelfie.file,
+          humanImage: await ensureUploadableSelfie(humanSelfie.file),
           garmentImage: garmentFile,
           size: params.size,
           category,
@@ -603,7 +606,9 @@ export function VtonProvider({ children }: { children: ReactNode }) {
                   ? t.tryOnGarmentPhotoInvalid
                   : kind === "photo"
                     ? t.tryOnPhotoInvalid
-                    : t.genericTechnicalError
+                    : kind === "photo-too-large"
+                      ? t.tryOnPhotoTooLarge
+                      : t.genericTechnicalError
           notifyUserMessage(message)
           return
         }

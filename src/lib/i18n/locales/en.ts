@@ -1449,6 +1449,8 @@ export const en = {
     "This garment photo is not suitable for virtual try-on. Please choose another item or a clear garment photo.",
   tryOnProductPhotoUnavailable:
     "This product photo is currently unavailable for virtual try-on. Please choose another item or contact the seller.",
+  tryOnPhotoTooLarge:
+    "This photo is too large to upload. Choose another photo or take a new one.",
   tryOnPhotoInvalid:
     "These photos are not suitable for virtual try-on. Please try different photos.",
   planLimitReachedError: (

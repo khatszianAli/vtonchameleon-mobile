@@ -10,7 +10,7 @@ npm install
 npx expo start          # QR-код для Expo Go
 ```
 
-- API: `EXPO_PUBLIC_API_URL` (по умолчанию `app.json` → `extra.apiUrl` = `https://vtonchameleon.com`).
+- API: `EXPO_PUBLIC_API_URL` (по умолчанию `app.json` → `extra.apiUrl` = `https://www.vtonchameleon.com`: голый домен отвечает редиректом 308, а запросы с загрузкой фото лучше слать сразу на итоговый адрес).
 - Ссылки на сайт: `EXPO_PUBLIC_WEBSITE_URL` (по умолчанию `https://vtonchameleon.com`).
 
 ## Проверки

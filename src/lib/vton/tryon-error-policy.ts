@@ -4,6 +4,7 @@ export type BuyerTryOnErrorKind =
   | "human-photo"
   | "garment-photo"
   | "photo"
+  | "photo-too-large"
   | "generic"
 
 const AVAILABILITY_CODES = new Set([
@@ -38,6 +39,8 @@ export function classifyBuyerTryOnError(
   error: BuyerTryOnErrorInput,
 ): BuyerTryOnErrorKind {
   const code = error.code ?? ""
+  // 413 comes from the proxy in front of the API when the upload is too big.
+  if (error.statusCode === 413) return "photo-too-large"
   if (AVAILABILITY_CODES.has(code)) return "availability"
   if (CATALOG_GARMENT_CODES.has(code)) return "catalog-garment"
 
